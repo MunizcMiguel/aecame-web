@@ -32,7 +32,7 @@
         el("td", {}, u.institucion || ""),
         el("td", {}, fecha(u.created)),
         el("td", {},
-          u.aprobado ? el("span", { class: "etiqueta etiqueta-verde" }, "✓ " + t("admin.aprobar").toLowerCase())
+          u.aprobado ? el("span", { class: "etiqueta etiqueta-verde" }, "✓ " + t("admin.aprobado"))
             : el("span", { class: "etiqueta etiqueta-naranja" }, t("admin.pendientes")),
           u.rol === "admin" ? el("span", { class: "etiqueta", style: "margin-left:4px" }, "admin") : null),
         el("td", {}, el("div", { class: "botones" },

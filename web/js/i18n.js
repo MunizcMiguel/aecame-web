@@ -75,7 +75,7 @@ const TEXTOS = {
 
     "admin.titulo": "Administración", "admin.usuarios": "Usuarios", "admin.equipos": "Equipos", "admin.noticias": "Noticias y eventos",
     "admin.mensajes": "Mensajes a la asociación", "admin.estadisticas": "Estadísticas", "admin.exportar": "Exportar",
-    "admin.aprobar": "Aprobar", "admin.revocar": "Revocar", "admin.hacerAdmin": "Hacer admin", "admin.quitarAdmin": "Quitar admin",
+    "admin.aprobar": "Aprobar", "admin.aprobado": "aprobado", "admin.revocar": "Revocar", "admin.hacerAdmin": "Hacer admin", "admin.quitarAdmin": "Quitar admin",
     "admin.pendientes": "Pendientes de aprobación", "admin.ocultar": "Ocultar", "admin.mostrar": "Mostrar",
     "admin.exportEquipos": "Descargar catálogo de equipos (CSV/Excel)", "admin.exportUsuarios": "Descargar listado de socios (CSV/Excel)",
     "admin.porTipo": "Equipos por tipo de ensayo", "admin.porComunidad": "Laboratorios por comunidad autónoma",
@@ -171,7 +171,7 @@ const TEXTOS = {
 
     "admin.titulo": "Administration", "admin.usuarios": "Users", "admin.equipos": "Equipment", "admin.noticias": "News and events",
     "admin.mensajes": "Messages to the association", "admin.estadisticas": "Statistics", "admin.exportar": "Export",
-    "admin.aprobar": "Approve", "admin.revocar": "Revoke", "admin.hacerAdmin": "Make admin", "admin.quitarAdmin": "Remove admin",
+    "admin.aprobar": "Approve", "admin.aprobado": "approved", "admin.revocar": "Revoke", "admin.hacerAdmin": "Make admin", "admin.quitarAdmin": "Remove admin",
     "admin.pendientes": "Pending approval", "admin.ocultar": "Hide", "admin.mostrar": "Show",
     "admin.exportEquipos": "Download equipment catalogue (CSV/Excel)", "admin.exportUsuarios": "Download member list (CSV/Excel)",
     "admin.porTipo": "Equipment by test type", "admin.porComunidad": "Laboratories by region",
