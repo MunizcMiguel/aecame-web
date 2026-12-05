@@ -14,7 +14,7 @@
         <h1 data-i18n="nav.acceso"></h1>
         <form id="form-login">
           <label for="email" data-i18n="auth.email"></label>
-          <input type="email" id="email" required autocomplete="username">
+          <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
           <label for="pass" data-i18n="auth.pass"></label>
           <input type="password" id="pass" required autocomplete="current-password">
           <div class="botones"><button class="boton" type="submit" data-i18n="auth.entrar"></button></div>
@@ -29,11 +29,23 @@
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/demo.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/ilustraciones.js"></script>
   <script src="js/componentes.js"></script>
   <script>
     avisoDemo($("#caja"));
+    // Versión de demostración: muestra el usuario de prueba (solo existe en el servidor simulado del navegador).
+    if (API.demo) {
+      $("#form-login").before(el("div", { class: "caja-prueba", role: "note" },
+        el("strong", {}, t("auth.demoTitulo")),
+        el("p", {}, t("auth.demoTexto")),
+        el("dl", {}, el("dt", {}, t("auth.demoUsuario")), el("dd", {}, el("code", {}, "admin")),
+          el("dt", {}, t("auth.pass")), el("dd", {}, el("code", {}, "admin"))),
+        el("button", { type: "button", class: "boton boton-borde boton-peq", onclick: () => {
+          $("#email").value = "admin"; $("#pass").value = "admin"; $("#form-login").requestSubmit();
+        } }, t("auth.demoEntrar"))));
+    }
     if (API.usuario) location.replace("panel.html");
     $("#form-login").addEventListener("submit", async (ev) => {
       ev.preventDefault();

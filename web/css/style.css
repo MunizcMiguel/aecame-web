@@ -412,3 +412,10 @@ body.con-barra-reserva .pie { padding-bottom: 96px; }
   .cabecera, .pie, .filtros, .botones { display: none !important; }
 }
 .resumen-titulo { font-size: 1.05rem; margin-right: 10px; color: var(--texto); }
+.caja-prueba { background: var(--azul-suave); border: 1px dashed var(--azul-claro); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: .92rem; }
+.caja-prueba p { margin: 4px 0 6px; }
+.caja-prueba dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 10px; }
+.caja-prueba dt { color: var(--gris); }
+.caja-prueba dd { margin: 0; }
+.caja-prueba code { font-size: 1rem; font-weight: 700; background: #fff; padding: 1px 6px; border-radius: 4px; }
+.aviso-demo .enlace-boton { font-size: inherit; text-decoration: underline; }

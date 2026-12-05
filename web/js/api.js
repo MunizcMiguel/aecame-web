@@ -4,6 +4,8 @@ const API = (() => {
   const cfg = window.AECAME_CONFIG || {};
   const enDemo = location.hostname.endsWith("github.io") || location.protocol === "file:";
   const base = (cfg.apiUrl || (enDemo ? "" : location.origin)).replace(/\/+$/, "");
+  // Sin servidor (demostración): las peticiones las atiende DEMO_SERVIDOR (demo.js) dentro del navegador.
+  const demo = !base && typeof window !== "undefined";
   const CLAVE = "aecame_auth";
 
   let auth = null;
@@ -30,7 +32,15 @@ const API = (() => {
   }
 
   async function peticion(ruta, { method = "GET", body, query } = {}) {
-    if (!base) throw new ErrorAPI(0, { message: t("comun.sinServidor") });
+    if (demo) {
+      if (typeof DEMO_SERVIDOR === "undefined") throw new ErrorAPI(0, { message: t("comun.sinServidor") });
+      try {
+        return await DEMO_SERVIDOR.peticion(ruta, { method, body, query: query || {} }, auth);
+      } catch (e) {
+        if (e.status === 401 && auth) guardarAuth(null);
+        throw e instanceof ErrorAPI ? e : new ErrorAPI(e.status || 500, e.datos || { message: String(e.message || e) });
+      }
+    }
     const url = new URL(base + ruta);
     if (query) Object.entries(query).forEach(([k, v]) => v !== undefined && v !== "" && url.searchParams.set(k, v));
     const headers = {};
@@ -54,7 +64,8 @@ const API = (() => {
   const q = (s) => String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
   return {
-    disponible: !!base,
+    disponible: !!base || demo,
+    demo,
     base,
     q,
     ErrorAPI,
@@ -91,7 +102,7 @@ const API = (() => {
       return r.record;
     },
     async refrescar() {
-      if (!auth?.token || !base) return null;
+      if (!auth?.token || !(base || demo)) return null;
       try {
         guardarAuth(await peticion("/api/collections/users/auth-refresh", { method: "POST" }));
       } catch (e) {
@@ -108,6 +119,7 @@ const API = (() => {
     },
 
     archivo(registro, nombre, thumb) {
+      if (nombre && String(nombre).startsWith("data:")) return nombre; // archivo subido en la demostración
       if (!nombre || !base) return "";
       const url = `${base}/api/files/${registro.collectionId}/${registro.id}/${encodeURIComponent(nombre)}`;
       return thumb ? `${url}?thumb=${thumb}` : url;

@@ -8,7 +8,12 @@ const ICONO_TIPO = {
 };
 
 function avisoDemo(contenedor) {
-  if (!API.disponible) contenedor.prepend(el("div", { class: "aviso aviso-demo", role: "note" }, t("comun.demo")));
+  if (!API.demo) return;
+  contenedor.prepend(el("div", { class: "aviso aviso-demo", role: "note" }, t("comun.demo"), " ",
+    el("button", {
+      type: "button", class: "enlace-boton",
+      onclick: () => { if (confirm(t("comun.demoReiniciar") + "?")) { DEMO_SERVIDOR.reiniciar(); location.reload(); } },
+    }, t("comun.demoReiniciar"))));
 }
 
 // Foto real del equipo o, si no tiene, ilustración de muestra del tipo con el sello "Example".

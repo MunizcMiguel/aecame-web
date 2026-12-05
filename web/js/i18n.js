@@ -16,7 +16,8 @@ const TEXTOS = {
     "comun.ver": "Ver", "comun.volver": "Volver", "comun.si": "Sí", "comun.no": "No", "comun.todos": "Todos",
     "comun.anterior": "Anterior", "comun.siguiente": "Siguiente", "comun.guardado": "Guardado correctamente.",
     "comun.error": "Se ha producido un error", "comun.confirmarBorrar": "¿Seguro que quieres borrarlo? No se puede deshacer.",
-    "comun.demo": "Versión de demostración: el servidor de datos aún no está conectado. Se muestran datos de ejemplo.",
+    "comun.demo": "Versión de demostración: los datos son de ejemplo y los cambios solo se guardan en este navegador.", "comun.demoReiniciar": "Restablecer datos de ejemplo",
+    "auth.demoTitulo": "Acceso de prueba", "auth.demoTexto": "En esta versión de demostración puedes entrar con:", "auth.demoUsuario": "Usuario", "auth.demoEntrar": "Entrar como usuario de prueba",
     "comun.sinServidor": "Esta función necesita el servidor de datos, que aún no está conectado en esta versión de demostración.",
     "comun.vacio": "No hay resultados.", "comun.leerMas": "Leer más", "comun.pendiente": "Contenido pendiente de redactar por la junta.",
 
@@ -111,7 +112,8 @@ const TEXTOS = {
     "comun.ver": "View", "comun.volver": "Back", "comun.si": "Yes", "comun.no": "No", "comun.todos": "All",
     "comun.anterior": "Previous", "comun.siguiente": "Next", "comun.guardado": "Saved successfully.",
     "comun.error": "An error occurred", "comun.confirmarBorrar": "Are you sure you want to delete it? This cannot be undone.",
-    "comun.demo": "Demo version: the data server is not connected yet. Sample data is shown.",
+    "comun.demo": "Demo version: sample data; changes are only saved in this browser.", "comun.demoReiniciar": "Reset sample data",
+    "auth.demoTitulo": "Test access", "auth.demoTexto": "In this demo version you can log in with:", "auth.demoUsuario": "User", "auth.demoEntrar": "Log in as test user",
     "comun.sinServidor": "This feature needs the data server, which is not connected yet in this demo version.",
     "comun.vacio": "No results.", "comun.leerMas": "Read more", "comun.pendiente": "Content to be written by the board.",
 
