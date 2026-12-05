@@ -16,17 +16,23 @@ function imagenMaquina(m, thumb) {
   return url ? el("img", { src: url, alt: `${m.fabricante} ${m.modelo}`, loading: "lazy" }) : el("span", { "aria-hidden": "true" }, ICONO_TIPO[m.tipo] || "🧪");
 }
 
+// Tarjeta de producto del catálogo: imagen y título enlazan a la ficha; la cifra destacada es la capacidad.
 function tarjetaMaquina(m) {
   const lab = m.expand?.laboratorio || {};
-  return el("a", { href: `maquina.html?id=${encodeURIComponent(m.id)}`, class: "tarjeta tarjeta-enlace" },
-    el("div", { class: "tarjeta-img" }, imagenMaquina(m, "400x300")),
-    el("div", { class: "cuerpo" },
-      el("span", { class: "etiqueta" }, t("tipo." + m.tipo)), " ",
-      m.oculta ? el("span", { class: "etiqueta etiqueta-roja" }, t("panel.oculta")) : null, " ",
-      m.servicio_externo ? el("span", { class: "etiqueta etiqueta-verde", title: t("cat.servicioSi") }, "✓ " + t("cat.servicio")) : null,
-      el("h3", { style: "margin-top:8px" }, `${m.fabricante} ${m.modelo}`),
-      el("p", { class: "dato" }, el("strong", {}, t("cat.capacidad") + ": "), capacidad(m)),
-      el("p", { class: "dato" }, el("strong", {}, t("cat.laboratorio") + ": "), `${lab.nombre || ""}${lab.ciudad ? " (" + lab.ciudad + ")" : ""}`)));
+  const url = `maquina.html?id=${encodeURIComponent(m.id)}`;
+  const temp = temperatura(m);
+  return el("article", { class: "producto" },
+    el("a", { href: url, class: "producto-img", tabindex: "-1", "aria-hidden": "true" }, imagenMaquina(m, "400x300")),
+    el("div", { class: "producto-info" },
+      m.oculta ? el("span", { class: "etiqueta etiqueta-roja" }, t("panel.oculta")) : null,
+      el("h3", { class: "producto-titulo" },
+        el("a", { href: url }, `${m.fabricante} ${m.modelo} – ${t("tipo." + m.tipo)}`)),
+      el("p", { class: "producto-lab" }, `${lab.nombre || ""}${lab.ciudad ? " · " + lab.ciudad : ""}`),
+      m.capacidad_kn || m.capacidad_texto ? el("p", { class: "producto-cifra" }, capacidad(m)) : null,
+      temp ? el("p", { class: "producto-dato" }, "🌡 " + temp) : null,
+      m.normas ? el("p", { class: "producto-dato" }, m.normas) : null,
+      m.servicio_externo ? el("p", { class: "producto-sello" }, el("span", { "aria-hidden": "true" }, "✔"), " ", t("cat.servicio")) : null,
+      el("a", { href: url + "#contactar", class: "boton boton-peq producto-boton" }, t("cat.consultar"))));
 }
 
 // Formulario de contacto. destino: { laboratorio, maquina } (vacío = a la asociación).

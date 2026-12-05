@@ -9,29 +9,42 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-pagina="catalogo">
-  <main class="seccion">
-    <div class="contenedor" id="raiz">
-      <h1 data-i18n="cat.titulo"></h1>
-      <form class="filtros" id="filtros" role="search">
-        <div><label for="f-texto" data-i18n="comun.buscar"></label><input type="search" id="f-texto" name="q" data-i18n-ph="cat.buscarPh"></div>
-        <div><label for="f-tipo" data-i18n="cat.tipo"></label><select id="f-tipo" name="tipo"></select></div>
-        <div><label for="f-ccaa" data-i18n="cat.comunidad"></label><select id="f-ccaa" name="ccaa"></select></div>
-        <div><label for="f-cap" data-i18n="cat.capMin"></label><input type="number" id="f-cap" name="cap" min="0" step="any" inputmode="decimal"></div>
-        <label class="check"><input type="checkbox" id="f-serv" name="serv"><span data-i18n="cat.servicio"></span></label>
-      </form>
-      <div class="barra-resultados">
-        <span id="contador" aria-live="polite"></span>
-        <label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500">
-          <span><span data-lang="es">Ordenar</span><span data-lang="en">Sort</span></span>
-          <select id="f-orden" style="width:auto">
-            <option value="-created" data-i18n="panel.nuevo"></option>
-            <option value="fabricante,modelo">A–Z</option>
-            <option value="-capacidad_kn">kN ↓</option>
-          </select>
-        </label>
+  <div class="franja-busqueda">
+    <form class="contenedor buscador" id="form-buscar" role="search">
+      <label for="buscar" class="oculto-visual" data-i18n="cat.buscarBoton"></label>
+      <input type="search" id="buscar" data-i18n-ph="cat.buscarPh" autocomplete="off">
+      <button type="submit" class="buscador-boton" data-i18n-title="cat.buscarBoton"><span aria-hidden="true">🔍</span><span class="oculto-visual" data-i18n="comun.buscar"></span></button>
+    </form>
+  </div>
+
+  <main class="seccion-cat">
+    <div class="contenedor">
+      <div id="avisos"></div>
+      <div class="barra-cat">
+        <p id="resumen" aria-live="polite"></p>
+        <div class="barra-cat-derecha">
+          <button type="button" class="boton boton-borde boton-peq boton-filtros" id="boton-filtros" aria-expanded="false" aria-controls="facetas">
+            ☰ <span data-i18n="cat.filtros"></span><span id="contador-filtros"></span></button>
+          <div class="vistas" role="group">
+            <button type="button" data-vista="rejilla" data-i18n-title="cat.vistaRejilla"><span aria-hidden="true">▦</span><span class="oculto-visual" data-i18n="cat.vistaRejilla"></span></button>
+            <button type="button" data-vista="lista" data-i18n-title="cat.vistaLista"><span aria-hidden="true">☰</span><span class="oculto-visual" data-i18n="cat.vistaLista"></span></button>
+          </div>
+          <label class="selector-orden"><span data-i18n="cat.ordenar"></span>
+            <select id="orden"></select></label>
+        </div>
       </div>
-      <div class="rejilla" id="lista"></div>
-      <nav class="paginacion" id="paginas" aria-label="Paginación"></nav>
+
+      <div class="cat-layout">
+        <aside class="facetas" id="facetas" data-i18n-title="cat.filtros">
+          <h2 class="oculto-visual" data-i18n="cat.filtros"></h2>
+          <div id="facetas-contenido"></div>
+        </aside>
+        <section aria-labelledby="resumen">
+          <div id="chips"></div>
+          <div id="lista" class="productos"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
+          <nav class="paginacion" id="paginas" aria-label="Paginación"></nav>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -41,80 +54,6 @@
   <script src="js/layout.js"></script>
   <script src="js/componentes.js"></script>
   <script src="js/demo.js"></script>
-  <script>
-    const POR_PAGINA = 24;
-    const f = { texto: $("#f-texto"), tipo: $("#f-tipo"), ccaa: $("#f-ccaa"), cap: $("#f-cap"), serv: $("#f-serv"), orden: $("#f-orden") };
-    opcionesSelect(f.tipo, TIPOS, "tipo.", t("cat.todosTipos"));
-    opcionesSelect(f.ccaa, COMUNIDADES, "ccaa.", t("cat.todasCom"));
-    avisoDemo($("#raiz"));
-
-    // Estado inicial desde la URL (enlaces compartibles).
-    const url = new URLSearchParams(location.search);
-    f.texto.value = url.get("q") || ""; f.tipo.value = url.get("tipo") || ""; f.ccaa.value = url.get("ccaa") || "";
-    f.cap.value = url.get("cap") || ""; f.serv.checked = url.get("serv") === "1"; f.orden.value = url.get("orden") || "-created";
-    let pagina = Number(url.get("p")) || 1;
-
-    function filtroAPI() {
-      const partes = [];
-      if (f.tipo.value) partes.push(`tipo = "${API.q(f.tipo.value)}"`);
-      if (f.ccaa.value) partes.push(`laboratorio.comunidad = "${API.q(f.ccaa.value)}"`);
-      if (Number(f.cap.value) > 0) partes.push(`capacidad_kn >= ${Number(f.cap.value)}`);
-      if (f.serv.checked) partes.push("servicio_externo = true");
-      const q = f.texto.value.trim();
-      if (q) {
-        const v = API.q(q);
-        const campos = ["fabricante", "modelo", "normas", "descripcion", "capacidad_texto", "laboratorio.nombre", "laboratorio.institucion", "laboratorio.ciudad"];
-        const ors = campos.map((c) => `${c} ~ "${v}"`);
-        TIPOS.filter((x) => t("tipo." + x).toLowerCase().includes(q.toLowerCase())).forEach((x) => ors.push(`tipo = "${x}"`));
-        partes.push(`(${ors.join(" || ")})`);
-      }
-      return partes.join(" && ");
-    }
-
-    async function cargar() {
-      const lista = $("#lista");
-      const estado = new URLSearchParams();
-      if (f.texto.value.trim()) estado.set("q", f.texto.value.trim());
-      if (f.tipo.value) estado.set("tipo", f.tipo.value);
-      if (f.ccaa.value) estado.set("ccaa", f.ccaa.value);
-      if (f.cap.value) estado.set("cap", f.cap.value);
-      if (f.serv.checked) estado.set("serv", "1");
-      if (f.orden.value !== "-created") estado.set("orden", f.orden.value);
-      if (pagina > 1) estado.set("p", pagina);
-      history.replaceState(null, "", "?" + estado.toString());
-
-      let items, total;
-      try {
-        if (API.disponible) {
-          const r = await API.lista("maquinas", { page: pagina, perPage: POR_PAGINA, sort: f.orden.value, filter: filtroAPI(), expand: "laboratorio" });
-          items = r.items; total = r.totalItems;
-        } else {
-          items = DEMO.filtrarMaquinas({ texto: f.texto.value, tipo: f.tipo.value, comunidad: f.ccaa.value, capMin: Number(f.cap.value), servicio: f.serv.checked });
-          total = items.length;
-        }
-      } catch (e) {
-        return aviso(lista, mensajeError(e), "error");
-      }
-      $("#contador").textContent = `${total} ${t(total === 1 ? "cat.resultado" : "cat.resultados")}`;
-      lista.replaceChildren(...(items.length ? items.map(tarjetaMaquina) : [el("p", { class: "texto-gris" }, t("comun.vacio"))]));
-
-      const paginas = Math.ceil(total / POR_PAGINA);
-      const nav = $("#paginas");
-      nav.replaceChildren();
-      if (paginas > 1) {
-        nav.append(
-          el("button", { class: "boton boton-borde boton-peq", disabled: pagina <= 1, onclick: () => { pagina--; cargar(); scrollTo(0, 0); } }, "← " + t("comun.anterior")),
-          el("span", {}, `${pagina} / ${paginas}`),
-          el("button", { class: "boton boton-borde boton-peq", disabled: pagina >= paginas, onclick: () => { pagina++; cargar(); scrollTo(0, 0); } }, t("comun.siguiente") + " →"));
-      }
-    }
-
-    let espera;
-    const recargar = () => { pagina = 1; clearTimeout(espera); espera = setTimeout(cargar, 250); };
-    $("#filtros").addEventListener("input", recargar);
-    $("#filtros").addEventListener("submit", (e) => { e.preventDefault(); recargar(); });
-    f.orden.addEventListener("change", recargar);
-    cargar();
-  </script>
+  <script src="js/catalogo.js"></script>
 </body>
 </html>

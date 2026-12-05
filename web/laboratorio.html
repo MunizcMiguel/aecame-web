@@ -51,7 +51,7 @@
               ...parrafos(tc(lab, "descripcion"))),
             el("div", {}, mapa)),
           el("h2", { style: "margin-top:32px" }, `${t("cat.equiposLab")} (${maquinas.length})`),
-          el("div", { class: "rejilla" }, maquinas.length ? maquinas.map(tarjetaMaquina) : el("p", { class: "texto-gris" }, t("comun.vacio"))),
+          el("div", { class: "productos productos-rejilla" }, maquinas.length ? maquinas.map(tarjetaMaquina) : el("p", { class: "texto-gris" }, t("comun.vacio"))),
           el("section", { class: "tarjeta", style: "margin-top:32px", id: "contactar" }, el("h2", {}, t("cat.contactar"))));
         avisoDemo($("#contactar"));
         $("#contactar").append(formularioContacto({ laboratorio: lab.id }));

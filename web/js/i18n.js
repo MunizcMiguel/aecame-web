@@ -27,6 +27,17 @@ const TEXTOS = {
     "cat.normas": "Normas", "cat.anio": "Año", "cat.ficha": "Ficha técnica (PDF)", "cat.servicioSi": "Disponible para servicios externos",
     "cat.contactar": "Contactar con el laboratorio", "cat.equiposLab": "Equipos de este laboratorio", "cat.verLab": "Ver laboratorio",
     "cat.web": "Web", "cat.direccion": "Dirección", "cat.institucion": "Institución",
+    "cat.mostrando": "{a}-{b} de {n} resultados", "cat.mostrandoUno": "1 resultado", "cat.para": "para",
+    "cat.ordenar": "Ordenar por", "orden.destacados": "Destacados", "orden.recientes": "Más recientes",
+    "orden.capDesc": "Capacidad: de mayor a menor", "orden.capAsc": "Capacidad: de menor a mayor", "orden.fabricante": "Fabricante: A-Z",
+    "cat.filtros": "Filtros", "cat.borrarFiltros": "Borrar filtros", "cat.fabricante": "Fabricante", "cat.rangoCap": "Capacidad",
+    "cat.cualquiera": "Cualquiera", "cat.hasta": "Hasta {x} kN", "cat.entre": "{x} a {y} kN", "cat.desde": "{x} kN o más",
+    "cat.verMas": "Ver más", "cat.verMenos": "Ver menos", "cat.vistaRejilla": "Vista en cuadrícula", "cat.vistaLista": "Vista en lista",
+    "cat.visitaLab": "Visita el laboratorio {x}", "cat.acercaDe": "Acerca de este equipo", "cat.otrosLab": "Más equipos de este laboratorio",
+    "cat.similares": "Equipos similares en otros laboratorios", "cat.consultar": "Consultar disponibilidad", "cat.ubicadoEn": "Ubicado en",
+    "cat.servicioNo": "Uso interno: consulta condiciones con el laboratorio", "cat.respuesta": "El responsable te responderá por correo electrónico.",
+    "cat.sinResultados": "No hay equipos que coincidan con tu búsqueda.", "cat.prueba": "Prueba a quitar algún filtro o a buscar con otras palabras.",
+    "cat.buscarBoton": "Buscar en el catálogo",
 
     "mapa.titulo": "Mapa de laboratorios", "mapa.equipos": "equipos",
 
@@ -109,6 +120,17 @@ const TEXTOS = {
     "cat.normas": "Standards", "cat.anio": "Year", "cat.ficha": "Datasheet (PDF)", "cat.servicioSi": "Available for external services",
     "cat.contactar": "Contact the laboratory", "cat.equiposLab": "Equipment in this laboratory", "cat.verLab": "View laboratory",
     "cat.web": "Website", "cat.direccion": "Address", "cat.institucion": "Institution",
+    "cat.mostrando": "{a}-{b} of {n} results", "cat.mostrandoUno": "1 result", "cat.para": "for",
+    "cat.ordenar": "Sort by", "orden.destacados": "Featured", "orden.recientes": "Newest",
+    "orden.capDesc": "Capacity: high to low", "orden.capAsc": "Capacity: low to high", "orden.fabricante": "Manufacturer: A-Z",
+    "cat.filtros": "Filters", "cat.borrarFiltros": "Clear filters", "cat.fabricante": "Manufacturer", "cat.rangoCap": "Capacity",
+    "cat.cualquiera": "Any", "cat.hasta": "Up to {x} kN", "cat.entre": "{x} to {y} kN", "cat.desde": "{x} kN & above",
+    "cat.verMas": "See more", "cat.verMenos": "See less", "cat.vistaRejilla": "Grid view", "cat.vistaLista": "List view",
+    "cat.visitaLab": "Visit the {x} laboratory", "cat.acercaDe": "About this equipment", "cat.otrosLab": "More equipment from this laboratory",
+    "cat.similares": "Similar equipment in other laboratories", "cat.consultar": "Check availability", "cat.ubicadoEn": "Located in",
+    "cat.servicioNo": "Internal use: ask the laboratory about conditions", "cat.respuesta": "The person in charge will reply by email.",
+    "cat.sinResultados": "No equipment matches your search.", "cat.prueba": "Try removing a filter or searching with different words.",
+    "cat.buscarBoton": "Search the catalogue",
 
     "mapa.titulo": "Laboratory map", "mapa.equipos": "items",
 
@@ -183,8 +205,11 @@ function idioma() {
   return (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
 }
 
-function t(clave) {
-  return TEXTOS[idioma()][clave] ?? TEXTOS.es[clave] ?? clave;
+// t("cat.hasta", {x: 10}) sustituye {x} en el texto.
+function t(clave, vars) {
+  let s = TEXTOS[idioma()][clave] ?? TEXTOS.es[clave] ?? clave;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
+  return s;
 }
 
 // Campo bilingüe de un registro: usa campo_en en inglés si existe.

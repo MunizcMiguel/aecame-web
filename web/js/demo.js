@@ -22,6 +22,16 @@ const DEMO = (() => {
     m("m6", "lab2", "dic", "Fabricante F", "DIC-3D", { capacidad_texto: "3D, 12 MP" }),
     m("m7", "lab3", "alta_velocidad", "Fabricante G", "SHPB-20", { capacidad_texto: "hasta 10⁴ s⁻¹" }),
     m("m8", "lab4", "tribologia", "Fabricante H", "Pin-on-disc", { capacidad_texto: "50 N", temp_max: 800, servicio_externo: true }),
+    m("m9", "lab2", "universal", "Fabricante A", "UTM-600", { capacidad_kn: 600, normas: "ISO 6892-1, ISO 7500-1", servicio_externo: true }),
+    m("m10", "lab3", "universal", "Fabricante I", "Electro-5", { capacidad_kn: 5, normas: "ISO 527, ASTM D638" }),
+    m("m11", "lab1", "fatiga", "Fabricante B", "Servo-50", { capacidad_kn: 50, temp_min: -40, temp_max: 250, normas: "ASTM E606" }),
+    m("m12", "lab4", "fractura", "Fabricante B", "Servo-100", { capacidad_kn: 100, normas: "ASTM E399, ISO 12135", servicio_externo: true }),
+    m("m13", "lab2", "nanoindentacion", "Fabricante J", "Nano-HT", { capacidad_texto: "500 mN", temp_max: 500 }),
+    m("m14", "lab3", "dma", "Fabricante K", "DMA-1", { capacidad_texto: "18 N", temp_min: -150, temp_max: 600, normas: "ISO 6721" }),
+    m("m15", "lab1", "impacto", "Fabricante C", "Drop-Tower", { capacidad_texto: "1800 J", normas: "ISO 6603-2", servicio_externo: true }),
+    m("m16", "lab4", "torsion", "Fabricante L", "Tor-500", { capacidad_texto: "500 N·m" }),
+    m("m17", "lab2", "climatica", "Fabricante M", "Cámara -70/+350", { temp_min: -70, temp_max: 350 }),
+    m("m18", "lab3", "biaxial", "Fabricante B", "Planar-4", { capacidad_kn: 100, servicio_externo: true }),
   ];
   const hoy = new Date();
   const enDias = (d) => new Date(hoy.getTime() + d * 864e5).toISOString().replace("T", " ");

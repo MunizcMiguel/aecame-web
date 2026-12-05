@@ -23,42 +23,78 @@
       const raiz = $("#raiz");
       const id = parametro("id");
       try {
-        const m = API.disponible ? await API.uno("maquinas", id, { expand: "laboratorio" }) : DEMO.maquinas.find((x) => x.id === id);
+        let m, delLab, similares;
+        if (API.disponible) {
+          m = await API.uno("maquinas", id, { expand: "laboratorio" });
+          [delLab, similares] = await Promise.all([
+            API.lista("maquinas", { filter: `laboratorio = "${API.q(m.laboratorio)}" && id != "${API.q(m.id)}"`, perPage: 12, expand: "laboratorio" }).then((r) => r.items),
+            API.lista("maquinas", { filter: `tipo = "${API.q(m.tipo)}" && laboratorio != "${API.q(m.laboratorio)}"`, perPage: 12, expand: "laboratorio" }).then((r) => r.items),
+          ]);
+        } else {
+          m = DEMO.maquinas.find((x) => x.id === id);
+          if (m) {
+            delLab = DEMO.maquinas.filter((x) => x.laboratorio === m.laboratorio && x.id !== m.id);
+            similares = DEMO.maquinas.filter((x) => x.tipo === m.tipo && x.laboratorio !== m.laboratorio);
+          }
+        }
         if (!m) throw new Error(t("comun.vacio"));
         const lab = m.expand?.laboratorio || {};
         const nombre = `${m.fabricante} ${m.modelo}`;
+        const urlLab = `laboratorio.html?id=${encodeURIComponent(lab.id)}`;
+        const ficha = API.archivo(m, m.ficha);
+        const temp = temperatura(m);
         document.title = `${nombre} · AECAME`;
 
-        const filas = [
-          [t("cat.tipo"), t("tipo." + m.tipo)],
-          [t("cat.capacidad"), capacidad(m)],
-          [t("cat.temperatura"), temperatura(m)],
-          [t("cat.normas"), m.normas],
-          [t("cat.anio"), m.anio],
-          [t("cat.laboratorio"), el("a", { href: `laboratorio.html?id=${encodeURIComponent(lab.id)}` }, lab.nombre)],
-          [t("cat.institucion"), lab.institucion],
-          [t("cat.comunidad"), `${lab.ciudad} · ${t("ccaa." + lab.comunidad)}`],
-        ].filter((f) => f[1]);
-        const ficha = API.archivo(m, m.ficha);
+        // Características en viñetas, como el bloque "Acerca de este producto".
+        const puntos = [
+          `${t("cat.tipo")}: ${t("tipo." + m.tipo)}`,
+          `${t("cat.capacidad")}: ${capacidad(m)}`,
+          temp ? `${t("cat.temperatura")}: ${temp}` : null,
+          m.normas ? `${t("cat.normas")}: ${m.normas}` : null,
+          m.anio ? `${t("cat.anio")}: ${m.anio}` : null,
+          m.servicio_externo ? t("cat.servicioSi") : null,
+        ].filter(Boolean);
+
+        const filaProductos = (titulo, items) => items?.length
+          ? el("section", { style: "margin-top:36px" }, el("h2", { style: "font-size:1.3rem" }, titulo), el("div", { class: "fila-productos" }, items.map(tarjetaMaquina)))
+          : null;
 
         raiz.replaceChildren(
-          el("p", { class: "migas" }, el("a", { href: "catalogo.html" }, "← " + t("cat.titulo"))),
-          el("div", { class: "rejilla-2" },
-            el("div", {},
-              el("span", { class: "etiqueta" }, t("tipo." + m.tipo)),
-              m.oculta ? el("span", { class: "etiqueta etiqueta-roja", style: "margin-left:6px" }, t("panel.oculta")) : null,
-              el("h1", { style: "margin-top:8px" }, nombre),
-              m.servicio_externo ? el("p", {}, el("span", { class: "etiqueta etiqueta-verde" }, "✓ " + t("cat.servicioSi"))) : null,
-              el("table", { class: "tabla-datos" }, el("tbody", {}, filas.map(([k, v]) => el("tr", {}, el("th", { scope: "row" }, k), el("td", {}, v))))),
-              ...parrafos(tc(m, "descripcion")),
-              ficha ? el("p", {}, el("a", { class: "boton boton-azul", href: ficha, target: "_blank", rel: "noopener" }, "📄 " + t("cat.ficha"))) : null),
-            el("div", {},
-              el("div", { class: "ficha-img" }, imagenMaquina(m)))),
-          el("section", { class: "tarjeta", style: "margin-top:32px", id: "contactar" },
+          el("nav", { class: "migas", "aria-label": "Migas" },
+            el("a", { href: "catalogo.html" }, t("nav.catalogo")), " › ",
+            el("a", { href: `catalogo.html?tipo=${encodeURIComponent(m.tipo)}` }, t("tipo." + m.tipo)), " › ",
+            el("span", { class: "texto-gris" }, nombre)),
+          el("div", { class: "ficha" },
+            el("div", { class: "ficha-galeria" }, imagenMaquina(m)),
+            el("div", { class: "ficha-centro" },
+              m.oculta ? el("span", { class: "etiqueta etiqueta-roja" }, t("panel.oculta")) : null,
+              el("h1", {}, `${nombre} – ${t("tipo." + m.tipo)}`),
+              el("a", { class: "visita", href: urlLab }, t("cat.visitaLab", { x: lab.nombre })),
+              el("hr"),
+              el("p", { class: "ficha-cifra" }, el("small", {}, t("cat.capacidad")), capacidad(m)),
+              m.servicio_externo ? el("p", { class: "producto-sello" }, "✔ " + t("cat.servicioSi")) : null,
+              el("hr"),
+              el("h2", { style: "font-size:1.15rem" }, t("cat.acercaDe")),
+              el("ul", { class: "acerca" }, puntos.map((p) => el("li", {}, p))),
+              ...parrafos(tc(m, "descripcion"))),
+            el("aside", { class: "caja-contacto" },
+              el("p", { class: "ficha-cifra", style: "font-size:1.4rem" }, capacidad(m)),
+              m.servicio_externo
+                ? el("p", { class: "producto-sello", style: "font-size:1rem" }, "✔ " + t("cat.servicioSi"))
+                : el("p", { class: "texto-gris" }, t("cat.servicioNo")),
+              el("p", {}, "📍 ", t("cat.ubicadoEn"), " ", el("strong", {}, `${lab.ciudad} (${t("ccaa." + lab.comunidad)})`)),
+              el("p", {}, el("a", { href: urlLab }, lab.nombre), el("br"), el("span", { class: "texto-gris" }, lab.institucion)),
+              el("a", { class: "boton", href: "#contactar" }, t("cat.consultar")),
+              ficha ? el("a", { class: "boton boton-borde", href: ficha, target: "_blank", rel: "noopener" }, "📄 " + t("cat.ficha")) : null,
+              el("p", { class: "texto-gris", style: "font-size:.82rem;margin-top:12px" }, t("cat.respuesta")))),
+          el("section", { class: "tarjeta", style: "margin-top:36px", id: "contactar" },
             el("h2", {}, t("cat.contactar")),
-            el("p", { class: "dato" }, `${lab.nombre} — ${lab.institucion}`)));
+            el("p", { class: "dato" }, `${lab.nombre} — ${lab.institucion}`)),
+          filaProductos(t("cat.otrosLab"), delLab),
+          filaProductos(t("cat.similares"), similares));
         avisoDemo($("#contactar"));
         $("#contactar").append(formularioContacto({ maquina: m.id, laboratorio: lab.id }, nombre));
+        if (location.hash === "#contactar") $("#contactar").scrollIntoView();
       } catch (e) {
         aviso(raiz, mensajeError(e), "error");
       }
