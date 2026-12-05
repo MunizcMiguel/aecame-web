@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividades · AECAME</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="actividades">
+  <main class="seccion">
+    <div class="contenedor" id="raiz">
+      <h1 data-i18n="act.titulo"></h1>
+      <h2 data-i18n="act.proximos"></h2>
+      <div class="lista-items" id="eventos" style="margin-bottom:40px"></div>
+      <h2 data-i18n="act.noticias"></h2>
+      <div class="rejilla" id="noticias"></div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/noticias.js"></script>
+  <script>
+    (async () => {
+      avisoDemo($("#raiz"));
+      try {
+        const todas = API.disponible ? await API.todos("noticias", { sort: "-fecha" }) : DEMO.noticias;
+        const ahora = new Date().toISOString().replace("T", " ");
+        const eventos = todas.filter((n) => n.tipo === "evento" && n.fecha >= ahora.slice(0, 10)).reverse();
+        const resto = todas.filter((n) => !eventos.includes(n));
+        const vacio = () => el("p", { class: "texto-gris" }, t("comun.vacio"));
+        $("#eventos").replaceChildren(...(eventos.length ? eventos.map(bloqueEvento) : [vacio()]));
+        $("#noticias").replaceChildren(...(resto.length ? resto.map(tarjetaNoticia) : [vacio()]));
+      } catch (e) {
+        aviso($("#noticias"), mensajeError(e), "error");
+      }
+    })();
+  </script>
+</body>
+</html>

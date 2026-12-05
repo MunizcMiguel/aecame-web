@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacto · AECAME</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="contacto">
+  <main class="seccion">
+    <div class="contenedor rejilla-2">
+      <div class="tarjeta" id="formulario">
+        <h1 data-i18n="contacto.titulo"></h1>
+        <p data-lang="es">Escribe a la junta de AECAME. Si buscas un equipo concreto, puedes contactar directamente con su laboratorio desde el <a href="catalogo.html">catálogo</a>.</p>
+        <p data-lang="en">Write to the AECAME board. If you are looking for specific equipment, you can contact its laboratory directly from the <a href="catalogo.html">catalogue</a>.</p>
+      </div>
+      <aside class="tarjeta">
+        <h2 style="font-size:1.2rem">AECAME</h2>
+        <p class="dato" data-i18n="pie.nombre"></p>
+        <p class="dato marca-pendiente"><span data-lang="es">Domicilio social: pendiente</span><span data-lang="en">Registered address: pending</span></p>
+        <p class="dato">✉️ <a id="email-asoc"></a></p>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script>
+    const correo = AECAME_CONFIG.emailAsociacion;
+    $("#email-asoc").textContent = correo;
+    $("#email-asoc").href = "mailto:" + correo;
+    avisoDemo($("#formulario"));
+    $("#formulario").append(formularioContacto({}));
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso socios · AECAME</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="login">
+  <main class="seccion">
+    <div class="contenedor caja-login">
+      <div class="tarjeta" id="caja">
+        <h1 data-i18n="nav.acceso"></h1>
+        <form id="form-login">
+          <label for="email" data-i18n="auth.email"></label>
+          <input type="email" id="email" required autocomplete="username">
+          <label for="pass" data-i18n="auth.pass"></label>
+          <input type="password" id="pass" required autocomplete="current-password">
+          <div class="botones"><button class="boton" type="submit" data-i18n="auth.entrar"></button></div>
+          <div id="estado" aria-live="polite" style="margin-top:14px"></div>
+        </form>
+        <p class="dato"><a href="recuperar.html" data-i18n="auth.olvido"></a></p>
+        <p class="dato"><span data-i18n="auth.noCuenta"></span> <a href="registro.html" data-i18n="auth.registrate"></a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script>
+    avisoDemo($("#caja"));
+    if (API.usuario) location.replace("panel.html");
+    $("#form-login").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const estado = $("#estado");
+      if (!API.disponible) return aviso(estado, t("comun.sinServidor"), "demo");
+      const boton = ev.target.querySelector("button");
+      boton.disabled = true;
+      try {
+        await API.entrar($("#email").value.trim(), $("#pass").value);
+        location.href = parametro("volver") || "panel.html";
+      } catch (e) {
+        aviso(estado, e.status === 400 ? t("auth.errorLogin") : mensajeError(e), "error");
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa de laboratorios · AECAME</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="mapa">
+  <main class="seccion">
+    <div class="contenedor" id="raiz">
+      <h1 data-i18n="mapa.titulo"></h1>
+      <div id="mapa" role="region" data-i18n-title="mapa.titulo"></div>
+      <h2 style="margin-top:32px"><span data-lang="es">Laboratorios</span><span data-lang="en">Laboratories</span></h2>
+      <div class="rejilla" id="lista"></div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/demo.js"></script>
+  <script>
+    (async () => {
+      avisoDemo($("#raiz"));
+      try {
+        let labs, maquinas;
+        if (API.disponible) {
+          [labs, maquinas] = await Promise.all([
+            API.todos("laboratorios", { sort: "nombre" }),
+            API.todos("maquinas", { fields: "laboratorio" }),
+          ]);
+        } else {
+          labs = DEMO.labs; maquinas = DEMO.maquinas;
+        }
+        const cuenta = {};
+        maquinas.forEach((m) => { cuenta[m.laboratorio] = (cuenta[m.laboratorio] || 0) + 1; });
+
+        $("#lista").replaceChildren(...labs.map((l) =>
+          el("a", { href: `laboratorio.html?id=${encodeURIComponent(l.id)}`, class: "tarjeta tarjeta-enlace", style: "padding:16px" },
+            el("h3", {}, l.nombre),
+            el("p", { class: "dato" }, l.institucion),
+            el("p", { class: "dato" }, `📍 ${l.ciudad} · ${t("ccaa." + l.comunidad)}`),
+            el("span", { class: "etiqueta" }, `${cuenta[l.id] || 0} ${t("mapa.equipos")}`))));
+        if (!labs.length) $("#lista").append(el("p", { class: "texto-gris" }, t("comun.vacio")));
+
+        const L = await cargarLeaflet();
+        const mapa = mapaBase(L, "mapa");
+        const puntos = [];
+        labs.filter(tieneUbicacion).forEach((l) => {
+          const pos = [l.ubicacion.lat, l.ubicacion.lon];
+          puntos.push(pos);
+          const popup = el("div", {},
+            el("strong", {}, l.nombre), el("br"), l.institucion, el("br"),
+            `${cuenta[l.id] || 0} ${t("mapa.equipos")} · `,
+            el("a", { href: `laboratorio.html?id=${encodeURIComponent(l.id)}` }, t("comun.ver")));
+          L.marker(pos, { title: l.nombre }).addTo(mapa).bindPopup(popup);
+        });
+        if (puntos.length > 1) mapa.fitBounds(puntos, { padding: [40, 40], maxZoom: 9 });
+      } catch (e) {
+        aviso($("#lista"), mensajeError(e), "error");
+      }
+    })();
+  </script>
+</body>
+</html>

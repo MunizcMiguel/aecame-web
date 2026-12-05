@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperar contraseña · AECAME</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="login">
+  <main class="seccion">
+    <div class="contenedor caja-login">
+      <div class="tarjeta" id="caja">
+        <h1 data-i18n="auth.recuperar"></h1>
+        <p class="dato" data-i18n="auth.recuperarInfo"></p>
+        <form id="form-rec">
+          <label for="email" data-i18n="auth.email"></label>
+          <input type="email" id="email" required autocomplete="email">
+          <div class="botones"><button class="boton" type="submit" data-i18n="comun.enviar"></button></div>
+          <div id="estado" aria-live="polite" style="margin-top:14px"></div>
+        </form>
+        <p class="dato"><a href="login.html">← <span data-i18n="nav.acceso"></span></a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script>
+    avisoDemo($("#caja"));
+    $("#form-rec").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const estado = $("#estado");
+      if (!API.disponible) return aviso(estado, t("comun.sinServidor"), "demo");
+      try {
+        await API.recuperar($("#email").value.trim());
+        aviso(estado, t("auth.recuperarOk"), "ok");
+      } catch (e) {
+        aviso(estado, mensajeError(e), "error");
+      }
+    });
+  </script>
+</body>
+</html>

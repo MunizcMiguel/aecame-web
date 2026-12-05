@@ -2,85 +2,84 @@
 
 **Asociación Española de Caracterización Mecánica Experimental**
 
-Web pública de la asociación + catálogo colaborativo de equipamiento de ensayo mecánico,
-donde los socios registrados dan de alta las máquinas de su laboratorio.
+Web pública bilingüe (español/inglés) de la asociación + catálogo colaborativo de equipamiento de ensayo
+mecánico, donde los socios aprobados dan de alta su laboratorio y sus máquinas.
 
 ---
 
-## 1. Arquitectura propuesta
+## 1. Decisiones tomadas
 
-| Pieza | Tecnología | Por qué |
-|---|---|---|
-| Frontend | HTML + CSS + JavaScript (sin compilación) | Fácil de mantener y de ver en directo; cada `git push` se publica solo |
-| Alojamiento | **GitHub Pages** | Gratis, HTTPS, URL pública para verlo desde el móvil u otro ordenador |
-| Usuarios / login | **Supabase Auth** (email + contraseña, enlace mágico) | Login seguro sin tener que mantener un servidor propio |
-| Base de datos | **Supabase (PostgreSQL)** con *Row Level Security* | Cada usuario solo puede editar sus propias máquinas |
-| Fotos y fichas técnicas | **Supabase Storage** | Subida de imágenes/PDF de cada equipo |
-| Dominio (opcional) | `aecame.es` o similar apuntando a GitHub Pages | Imagen institucional |
+| Tema | Decisión |
+|---|---|
+| Registro | Abierto, con **aprobación manual** por un administrador antes de poder publicar |
+| Contacto con laboratorios | **Formulario** en la web; el correo del responsable nunca se publica. El mensaje queda en su bandeja del panel y se le avisa por email |
+| Servidor de datos | **Servidor propio** con PocketBase (login + base de datos + ficheros en un solo programa) |
+| Idiomas | Español e inglés desde el principio |
+| Identidad visual | Provisional (azul/naranja, logo de texto) hasta tener la definitiva |
 
-> GitHub Pages solo sirve ficheros estáticos; todo lo "dinámico" (login, catálogo, subidas)
-> lo resuelve Supabase desde el navegador. Si en el futuro se necesita lógica de servidor
-> (pagos de cuotas, correos masivos…) se añaden *Edge Functions* de Supabase o se migra a Vercel/Netlify.
+## 2. Arquitectura
 
-### Modelo de datos (primera versión)
+| Pieza | Tecnología |
+|---|---|
+| Web | HTML + CSS + JavaScript sin compilación (`web/`) |
+| Vista previa en directo | GitHub Pages, publicado por GitHub Actions en cada push (modo demostración sin servidor) |
+| Servidor | PocketBase 0.40 (`servidor/`): esquema y reglas de seguridad en `pb_migrations/`, lógica (antispam, emails) en `pb_hooks/` |
+| Mapas | Leaflet + OpenStreetMap |
+| Email | SMTP configurable en PocketBase (universidad, Brevo, Resend…) |
 
-- **perfiles**: `id` (= usuario), nombre, institución, laboratorio, ciudad, email de contacto, rol (`socio`, `admin`), aprobado (sí/no)
-- **laboratorios**: `id`, nombre, institución, dirección, ciudad, comunidad autónoma, web, responsable (`perfil`)
-- **maquinas**: `id`, laboratorio, tipo (universal, fatiga, impacto, dureza, fluencia, DMA, tribómetro, DIC/óptica…), fabricante, modelo, capacidad (kN), rango de temperatura, normas (ISO/ASTM), descripción, foto, disponibilidad para servicios externos, fecha de alta
-- **Reglas de seguridad**: lectura pública del catálogo; alta/edición/borrado solo por el propietario o un administrador.
+### Modelo de datos
 
----
+- **users**: nombre, email, institución, cargo, idioma, `aprobado`, `rol` (socio/admin)
+- **laboratorios**: nombre, institución, departamento, dirección, ciudad, comunidad autónoma, web, ubicación (mapa), descripción ES/EN, responsable
+- **maquinas**: laboratorio, tipo de ensayo (22 tipos), fabricante, modelo, año, capacidad (kN y otras unidades), rango de temperatura, normas, descripción ES/EN, foto, ficha PDF, servicio externo, `oculta` (moderación)
+- **mensajes**: laboratorio/equipo destino (vacío = a la junta), datos del remitente, asunto, texto, aceptación de privacidad, leído
+- **noticias**: noticia/evento, título/resumen/texto ES/EN, fecha, lugar, enlace, imagen, publicada
 
-## 2. Fases
-
-### Fase 0 — Puesta en marcha ✅ (hecho en esta sesión)
-- Repositorio en GitHub + publicación automática con GitHub Pages.
-- Esqueleto de la web: inicio, catálogo (con datos de ejemplo), acceso de socios (maqueta).
-- Este plan de desarrollo.
-
-### Fase 1 — Web institucional
-- Identidad visual: logo, colores, tipografía.
-- Páginas: Inicio, Quiénes somos (junta directiva, estatutos), Actividades / Congresos, Noticias, Hazte socio, Contacto.
-- Diseño adaptado a móvil, accesibilidad básica, SEO (título, descripción, Open Graph).
-
-### Fase 2 — Usuarios y login
-- Crear proyecto Supabase (plan gratuito) y conectar las claves públicas a la web.
-- Registro, inicio de sesión, recuperación de contraseña, cierre de sesión.
-- Perfil de usuario (nombre, institución, laboratorio).
-- **Aprobación de socios**: los registros nuevos quedan pendientes hasta que un administrador los valida (evita spam en el catálogo).
-
-### Fase 3 — Catálogo de máquinas
-- Panel "Mis máquinas": alta, edición y baja de equipos con formulario guiado.
-- Subida de foto y ficha técnica (PDF).
-- Catálogo público con buscador y filtros: tipo de ensayo, capacidad, comunidad autónoma, institución, norma.
-- Ficha de detalle de cada máquina con contacto del laboratorio.
-
-### Fase 4 — Administración
-- Panel de administrador: aprobar socios, moderar fichas, exportar el catálogo a Excel/CSV.
-- Estadísticas sencillas (nº de equipos por tipo y región).
-- Mapa de laboratorios (Leaflet + OpenStreetMap).
-
-### Fase 5 — Mejoras opcionales
-- Solicitud de servicio/ensayo a un laboratorio desde la ficha.
-- Versión en inglés.
-- Dominio propio y correo institucional.
-- Copias de seguridad periódicas de la base de datos.
-- Cumplimiento RGPD: política de privacidad, aviso legal, consentimiento de cookies.
+### Reglas de seguridad (comprobadas con `servidor/pruebas/prueba-api.mjs`, 29/29)
+- Catálogo, laboratorios y noticias publicadas: lectura pública.
+- Solo socios **aprobados** crean laboratorios y equipos, y solo en sus propios laboratorios.
+- Nadie puede auto-aprobarse, hacerse admin ni tocar el campo de moderación.
+- Mensajes: cualquiera puede enviar (con antispam y límite de envíos); solo el destinatario los lee.
+- Los administradores aprueban socios, moderan equipos, publican noticias y leen los mensajes a la junta.
 
 ---
 
-## 3. Flujo de trabajo para ver los cambios en directo
+## 3. Fases
 
-1. Los cambios se hacen en esta carpeta y se suben con `git push` a la rama `main`.
-2. GitHub Pages republica la web automáticamente (≈1 minuto).
-3. Se abre la URL pública desde cualquier ordenador o móvil.
+### Fase 0 — Puesta en marcha ✅
+Repositorio en GitHub, publicación automática, plan.
+
+### Fase 1 — Web institucional ✅
+Inicio con cifras y novedades, La asociación, Actividades (noticias y eventos), Hazte socio, Contacto.
+Bilingüe ES/EN, adaptada a móvil, accesible (navegación por teclado, contraste, etiquetas).
+**Pendiente de contenido:** junta directiva, estatutos, cuota, domicilio (marcado en amarillo en la web).
+
+### Fase 2 — Usuarios y login ✅
+Registro, inicio de sesión, recuperación de contraseña, perfil, cambio de contraseña, borrado de cuenta,
+aprobación de socios por la junta con avisos por email.
+
+### Fase 3 — Catálogo de máquinas ✅
+Panel "Mis laboratorios" (con ubicación en mapa) y "Mis equipos" (foto + ficha PDF).
+Catálogo con buscador, filtros (tipo, comunidad, capacidad, servicio externo), orden, paginación y enlaces compartibles.
+Fichas de equipo y de laboratorio con formulario de contacto. Bandeja de mensajes en el panel.
+
+### Fase 4 — Administración ✅
+Aprobar/revocar socios, nombrar administradores, moderar (ocultar) equipos, gestionar noticias y eventos,
+bandeja de mensajes a la junta, estadísticas por tipo y comunidad, exportación a CSV/Excel. Mapa de laboratorios.
+
+### Fase 5 — Mejoras y puesta en producción 🔶
+- ✅ Política de privacidad y aviso legal (borradores, a revisar).
+- ✅ Sin cookies de seguimiento (solo almacenamiento técnico).
+- ✅ Guía de instalación del servidor: [DESPLIEGUE.md](DESPLIEGUE.md).
+- ⏳ Contratar/obtener servidor y dominio; configurar SMTP y copias de seguridad.
+- ⏳ Logo e identidad visual definitivos.
+- 💡 Ideas futuras: solicitud formal de ensayo con presupuesto, verificación del email al registrarse,
+  varios responsables por laboratorio, importación masiva de equipos desde Excel.
 
 ---
 
-## 4. Decisiones pendientes
+## 4. Flujo de trabajo para ver los cambios en directo
 
-- [ ] Logo y colores corporativos definitivos.
-- [ ] ¿Registro abierto con aprobación manual, o solo por invitación?
-- [ ] Campos obligatorios de cada máquina (¿lista cerrada de tipos de ensayo?).
-- [ ] ¿Se muestra públicamente el email de contacto de cada laboratorio?
-- [ ] Dominio propio.
+1. Los cambios se suben con `git push` a `main`.
+2. GitHub Actions publica `web/` en GitHub Pages (≈1 minuto): <https://munizcmiguel.github.io/aecame-web/>
+3. Sin servidor conectado, esa URL muestra datos de ejemplo. Para probar login y catálogo real: ver [DESPLIEGUE.md](DESPLIEGUE.md) §1.

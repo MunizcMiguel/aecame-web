@@ -1,0 +1,4 @@
+servidor/bin/
+servidor/pb_data/
+*.local.*
+*.log
