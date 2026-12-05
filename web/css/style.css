@@ -411,3 +411,4 @@ body.con-barra-reserva .pie { padding-bottom: 96px; }
 @media print {
   .cabecera, .pie, .filtros, .botones { display: none !important; }
 }
+.resumen-titulo { font-size: 1.05rem; margin-right: 10px; color: var(--texto); }

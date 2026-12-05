@@ -2,68 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo de equipos · AECAME</title>
-  <meta name="description" content="Catálogo de equipos de ensayo mecánico de los laboratorios socios de AECAME.">
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="./">
+  <!-- El catálogo es ahora la página de inicio; se conservan los filtros de los enlaces antiguos. -->
+  <script>location.replace("./" + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=./"></noscript>
 </head>
-<body data-pagina="catalogo">
-  <div class="franja-busqueda">
-    <form class="contenedor buscador" id="form-buscar" role="search">
-      <label for="buscar" class="oculto-visual" data-i18n="cat.buscarBoton"></label>
-      <input type="search" id="buscar" data-i18n-ph="cat.buscarPh" autocomplete="off">
-      <button type="submit" class="buscador-boton" data-i18n-title="cat.buscarBoton"><span aria-hidden="true">🔍</span><span class="oculto-visual" data-i18n="comun.buscar"></span></button>
-    </form>
-  </div>
-
-  <main class="seccion-cat">
-    <div class="contenedor">
-      <div id="avisos"></div>
-      <div class="barra-cat">
-        <p id="resumen" aria-live="polite"></p>
-        <div class="barra-cat-derecha">
-          <button type="button" class="boton boton-borde boton-peq boton-filtros" id="boton-filtros" aria-expanded="false" aria-controls="facetas">
-            ☰ <span data-i18n="cat.filtros"></span><span id="contador-filtros"></span></button>
-          <div class="vistas" role="group">
-            <button type="button" data-vista="rejilla" data-i18n-title="cat.vistaRejilla"><span aria-hidden="true">▦</span><span class="oculto-visual" data-i18n="cat.vistaRejilla"></span></button>
-            <button type="button" data-vista="lista" data-i18n-title="cat.vistaLista"><span aria-hidden="true">☰</span><span class="oculto-visual" data-i18n="cat.vistaLista"></span></button>
-            <button type="button" data-vista="mapa" data-i18n-title="cat.vistaMapa"><span aria-hidden="true">🗺️</span><span class="oculto-visual" data-i18n="cat.vistaMapa"></span></button>
-          </div>
-          <label class="selector-orden"><span data-i18n="cat.ordenar"></span>
-            <select id="orden"></select></label>
-        </div>
-      </div>
-
-      <div class="cat-layout">
-        <aside class="facetas" id="facetas" data-i18n-title="cat.filtros">
-          <h2 class="oculto-visual" data-i18n="cat.filtros"></h2>
-          <div id="facetas-contenido"></div>
-        </aside>
-        <section aria-labelledby="resumen">
-          <div id="chips"></div>
-          <div class="cat-cuerpo" id="cat-cuerpo">
-            <div class="cat-lista">
-              <div id="lista" class="productos"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
-              <nav class="paginacion" id="paginas" aria-label="Paginación"></nav>
-            </div>
-            <div class="mapa-cat-caja" id="mapa-cat-caja" hidden>
-              <div id="mapa-cat" class="mapa-cat"></div>
-              <p class="mapa-nota" id="mapa-nota" hidden></p>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  </main>
-
-  <script src="js/config.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/ilustraciones.js"></script>
-  <script src="js/componentes.js"></script>
-  <script src="js/demo.js"></script>
-  <script src="js/catalogo.js"></script>
-</body>
+<body><p><a href="./">Catálogo de equipos · AECAME</a></p></body>
 </html>

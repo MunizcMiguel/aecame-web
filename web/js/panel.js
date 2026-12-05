@@ -83,7 +83,7 @@
         class: "boton boton-peligro", type: "button",
         onclick: async () => {
           if (!confirm(t("panel.borrarCuentaConf"))) return;
-          try { await API.borrar("users", u.id); API.salir(); location.href = "index.html"; } catch (e) { alert(mensajeError(e)); }
+          try { await API.borrar("users", u.id); API.salir(); location.href = "./"; } catch (e) { alert(mensajeError(e)); }
         },
       }, t("panel.borrarCuenta")));
     panel.replaceChildren(form, formPass, zonaBorrar);

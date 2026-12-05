@@ -5,7 +5,7 @@
 
 const TEXTOS = {
   es: {
-    "nav.inicio": "Inicio", "nav.asociacion": "La asociación", "nav.actividades": "Actividades",
+    "nav.inicio": "Inicio", "nav.info": "Info AECAME", "nav.asociacion": "La asociación", "nav.actividades": "Actividades",
     "nav.catalogo": "Catálogo", "nav.mapa": "Mapa", "nav.socios": "Hazte socio", "nav.contacto": "Contacto",
     "nav.acceso": "Acceso socios", "nav.panel": "Mi panel", "nav.admin": "Administración", "nav.salir": "Salir",
     "nav.menu": "Menú",
@@ -39,7 +39,7 @@ const TEXTOS = {
     "cat.sinResultados": "No hay equipos que coincidan con tu búsqueda.", "cat.prueba": "Prueba a quitar algún filtro o a buscar con otras palabras.",
     "cat.buscarBoton": "Buscar en el catálogo", "cat.imagenMuestra": "Imagen de muestra, no es una foto del equipo real", "cat.servicioCorto": "Servicio externo",
     "cat.vistaMapa": "Vista en mapa", "cat.sinUbicacion": "{n} equipos sin ubicación en el mapa", "cat.nEquipos": "{n} equipos", "cat.unEquipo": "1 equipo",
-    "cat.verTodosLab": "Ver todos en este laboratorio",
+    "cat.verTodosLab": "Ver todos en este laboratorio", "cat.ultimos": "Últimos equipos añadidos",
 
     "mapa.titulo": "Mapa de laboratorios", "mapa.equipos": "equipos",
 
@@ -100,7 +100,7 @@ const TEXTOS = {
     "ccaa.murcia": "Región de Murcia", "ccaa.navarra": "Navarra", "ccaa.pais_vasco": "País Vasco", "ccaa.valencia": "Comunitat Valenciana",
   },
   en: {
-    "nav.inicio": "Home", "nav.asociacion": "About us", "nav.actividades": "Activities",
+    "nav.inicio": "Home", "nav.info": "Info AECAME", "nav.asociacion": "About us", "nav.actividades": "Activities",
     "nav.catalogo": "Catalogue", "nav.mapa": "Map", "nav.socios": "Join us", "nav.contacto": "Contact",
     "nav.acceso": "Member login", "nav.panel": "My dashboard", "nav.admin": "Administration", "nav.salir": "Log out",
     "nav.menu": "Menu",
@@ -134,7 +134,7 @@ const TEXTOS = {
     "cat.sinResultados": "No equipment matches your search.", "cat.prueba": "Try removing a filter or searching with different words.",
     "cat.buscarBoton": "Search the catalogue", "cat.imagenMuestra": "Sample image, not a photo of the actual equipment", "cat.servicioCorto": "External service",
     "cat.vistaMapa": "Map view", "cat.sinUbicacion": "{n} items without a location on the map", "cat.nEquipos": "{n} items", "cat.unEquipo": "1 item",
-    "cat.verTodosLab": "See all in this laboratory",
+    "cat.verTodosLab": "See all in this laboratory", "cat.ultimos": "Latest equipment added",
 
     "mapa.titulo": "Laboratory map", "mapa.equipos": "items",
 

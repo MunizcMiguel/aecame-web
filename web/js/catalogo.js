@@ -7,9 +7,10 @@
     { id: "0-10", min: 0, max: 10 }, { id: "10-50", min: 10, max: 50 }, { id: "50-100", min: 50, max: 100 },
     { id: "100-250", min: 100, max: 250 }, { id: "250-1000", min: 250, max: 1000 }, { id: "1000-", min: 1000, max: Infinity },
   ];
+  // Por defecto, los últimos equipos añadidos primero.
   const ORDENES = {
-    destacados: (a, b) => (b.servicio_externo - a.servicio_externo) || (!!b.foto - !!a.foto) || cmpFecha(a, b),
     recientes: (a, b) => cmpFecha(a, b),
+    destacados: (a, b) => (b.servicio_externo - a.servicio_externo) || (!!b.foto - !!a.foto) || cmpFecha(a, b),
     capDesc: (a, b) => (b.capacidad_kn || 0) - (a.capacidad_kn || 0),
     capAsc: (a, b) => (a.capacidad_kn || Infinity) - (b.capacidad_kn || Infinity),
     fabricante: (a, b) => `${a.fabricante} ${a.modelo}`.localeCompare(`${b.fabricante} ${b.modelo}`, idioma()),
@@ -26,7 +27,7 @@
     q: url.get("q") || "",
     tipo: new Set(lista("tipo")), ccaa: new Set(lista("ccaa")), fab: new Set(lista("fab")),
     cap: url.get("cap") || "", serv: url.get("serv") === "1",
-    orden: ORDENES[url.get("orden")] ? url.get("orden") : "destacados",
+    orden: ORDENES[url.get("orden")] ? url.get("orden") : "recientes",
     vista: ["lista", "mapa"].includes(url.get("vista")) ? url.get("vista") : "rejilla",
     pagina: Number(url.get("p")) || 1,
   };
@@ -38,7 +39,7 @@
     for (const k of ["tipo", "ccaa", "fab"]) if (estado[k].size) p.set(k, [...estado[k]].join(","));
     if (estado.cap) p.set("cap", estado.cap);
     if (estado.serv) p.set("serv", "1");
-    if (estado.orden !== "destacados") p.set("orden", estado.orden);
+    if (estado.orden !== "recientes") p.set("orden", estado.orden);
     if (estado.vista !== "rejilla") p.set("vista", estado.vista);
     if (estado.pagina > 1) p.set("p", estado.pagina);
     const qs = p.toString();
@@ -170,6 +171,7 @@
 
     const resumen = $("#resumen");
     resumen.replaceChildren(...[
+      !hayFiltros() && estado.orden === "recientes" ? el("strong", { class: "resumen-titulo" }, t("cat.ultimos")) : null,
       total === 1 ? t("cat.mostrandoUno") : t("cat.mostrando", { a: total ? desde + 1 : 0, b: desde + pagina.length, n: total }),
       estado.q ? el("span", {}, ` ${t("cat.para")} `, el("strong", { class: "termino" }, `“${estado.q}”`)) : null,
     ].filter(Boolean));

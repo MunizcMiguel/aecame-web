@@ -62,8 +62,8 @@
 
         raiz.replaceChildren(
           el("nav", { class: "migas", "aria-label": "Migas" },
-            el("a", { href: "catalogo.html" }, t("nav.catalogo")), " › ",
-            el("a", { href: `catalogo.html?tipo=${encodeURIComponent(m.tipo)}` }, t("tipo." + m.tipo)), " › ",
+            el("a", { href: "./" }, t("nav.catalogo")), " › ",
+            el("a", { href: `./?tipo=${encodeURIComponent(m.tipo)}` }, t("tipo." + m.tipo)), " › ",
             el("span", { class: "texto-gris" }, nombre)),
           el("div", { class: "ficha" },
             el("div", { class: "ficha-galeria" }, imagenMaquina(m)),

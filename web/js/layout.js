@@ -65,10 +65,10 @@ const AECAME = {
 (function montarPagina() {
   const pagina = document.body.dataset.pagina || "";
   const enlaces = [
-    ["index.html", "nav.inicio", "inicio"],
+    ["./", "nav.catalogo", "catalogo"],
+    ["info.html", "nav.info", "info"],
     ["asociacion.html", "nav.asociacion", "asociacion"],
     ["actividades.html", "nav.actividades", "actividades"],
-    ["catalogo.html", "nav.catalogo", "catalogo"],
     ["mapa.html", "nav.mapa", "mapa"],
     ["socios.html", "nav.socios", "socios"],
     ["contacto.html", "nav.contacto", "contacto"],
@@ -94,7 +94,7 @@ const AECAME = {
 
   const cabecera = el("header", { class: "cabecera" },
     el("div", { class: "contenedor" },
-      el("a", { href: "index.html", class: "logo", "aria-label": "AECAME – " + t("nav.inicio") },
+      el("a", { href: "./", class: "logo", "aria-label": "AECAME – " + t("nav.inicio") },
         el("span", { class: "logo-marca", "aria-hidden": "true" }, "Æ"),
         el("span", {}, "AECA", el("b", {}, "ME"))),
       botonMenu,
@@ -128,7 +128,7 @@ const AECAME = {
     if (API.esAdmin) zonaUsuario.append(el("a", { href: "admin.html", class: "enlace-usuario" }, t("nav.admin")));
     zonaUsuario.append(
       el("a", { href: "panel.html", class: "enlace-usuario" }, t("nav.panel")),
-      el("button", { type: "button", class: "boton boton-peq boton-claro", onclick: () => { API.salir(); location.href = "index.html"; } }, t("nav.salir")));
+      el("button", { type: "button", class: "boton boton-peq boton-claro", onclick: () => { API.salir(); location.href = "./"; } }, t("nav.salir")));
   }
 
   pintarUsuario();

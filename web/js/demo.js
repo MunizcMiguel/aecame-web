@@ -33,6 +33,8 @@ const DEMO = (() => {
     m("m17", "lab2", "climatica", "M", "Cámara -70/+350", { temp_min: -70, temp_max: 350 }),
     m("m18", "lab3", "biaxial", "B", "Planar-4", { capacidad_kn: 100, servicio_externo: true }),
   ];
+  // Fechas de alta ficticias: m1 es el más reciente.
+  maquinas.forEach((x, i) => { x.created = new Date(Date.now() - i * 3 * 864e5).toISOString().replace("T", " "); });
   const hoy = new Date();
   const enDias = (d) => new Date(hoy.getTime() + d * 864e5).toISOString().replace("T", " ");
   const noticias = [

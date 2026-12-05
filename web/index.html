@@ -3,84 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AECAME · Asociación Española de Caracterización Mecánica Experimental</title>
-  <meta name="description" content="Asociación Española de Caracterización Mecánica Experimental: red de laboratorios de ensayo mecánico y catálogo compartido de equipos.">
-  <meta property="og:title" content="AECAME · Asociación Española de Caracterización Mecánica Experimental">
-  <meta property="og:description" content="Red de laboratorios de ensayo mecánico y catálogo compartido de equipos.">
+  <title>AECAME · Catálogo de equipos de ensayo mecánico</title>
+  <meta name="description" content="Buscador de equipos de ensayo mecánico de los laboratorios socios de AECAME, la Asociación Española de Caracterización Mecánica Experimental.">
+  <meta property="og:title" content="AECAME · Catálogo de equipos de ensayo mecánico">
+  <meta property="og:description" content="Busca equipos de ensayo mecánico en los laboratorios socios de AECAME.">
   <meta property="og:type" content="website">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-pagina="inicio">
-  <main>
-    <div class="hero">
-      <div class="contenedor">
-        <h1 data-lang="es">Asociación Española de Caracterización Mecánica Experimental</h1>
-        <h1 data-lang="en">Spanish Association for Experimental Mechanical Characterisation</h1>
-        <p data-lang="es">Conectamos a los laboratorios de ensayo mecánico de España para compartir conocimiento,
-          capacidades experimentales y equipamiento.</p>
-        <p data-lang="en">We connect mechanical testing laboratories across Spain to share knowledge,
-          experimental capabilities and equipment.</p>
-        <div class="botones">
-          <a href="catalogo.html" class="boton"><span data-lang="es">Explorar el catálogo de equipos</span><span data-lang="en">Explore the equipment catalogue</span></a>
-          <a href="socios.html" class="boton boton-claro" data-i18n="nav.socios"></a>
-        </div>
-      </div>
-    </div>
+<body data-pagina="catalogo">
+  <div class="franja-busqueda">
+    <form class="contenedor buscador" id="form-buscar" role="search">
+      <label for="buscar" class="oculto-visual" data-i18n="cat.buscarBoton"></label>
+      <input type="search" id="buscar" data-i18n-ph="cat.buscarPh" autocomplete="off">
+      <button type="submit" class="buscador-boton" data-i18n-title="cat.buscarBoton"><span aria-hidden="true">🔍</span><span class="oculto-visual" data-i18n="comun.buscar"></span></button>
+    </form>
+  </div>
 
+  <main class="seccion-cat">
     <div class="contenedor">
-      <div class="cifras" id="cifras">
-        <div class="cifra"><strong id="n-labs">–</strong><span data-lang="es">laboratorios</span><span data-lang="en">laboratories</span></div>
-        <div class="cifra"><strong id="n-maquinas">–</strong><span data-lang="es">equipos de ensayo</span><span data-lang="en">testing machines</span></div>
-        <div class="cifra"><strong id="n-ccaa">–</strong><span data-lang="es">comunidades autónomas</span><span data-lang="en">regions</span></div>
+      <div id="avisos"></div>
+      <div class="barra-cat">
+        <p id="resumen" aria-live="polite"></p>
+        <div class="barra-cat-derecha">
+          <button type="button" class="boton boton-borde boton-peq boton-filtros" id="boton-filtros" aria-expanded="false" aria-controls="facetas">
+            ☰ <span data-i18n="cat.filtros"></span><span id="contador-filtros"></span></button>
+          <div class="vistas" role="group">
+            <button type="button" data-vista="rejilla" data-i18n-title="cat.vistaRejilla"><span aria-hidden="true">▦</span><span class="oculto-visual" data-i18n="cat.vistaRejilla"></span></button>
+            <button type="button" data-vista="lista" data-i18n-title="cat.vistaLista"><span aria-hidden="true">☰</span><span class="oculto-visual" data-i18n="cat.vistaLista"></span></button>
+            <button type="button" data-vista="mapa" data-i18n-title="cat.vistaMapa"><span aria-hidden="true">🗺️</span><span class="oculto-visual" data-i18n="cat.vistaMapa"></span></button>
+          </div>
+          <label class="selector-orden"><span data-i18n="cat.ordenar"></span>
+            <select id="orden"></select></label>
+        </div>
+      </div>
+
+      <div class="cat-layout">
+        <aside class="facetas" id="facetas" data-i18n-title="cat.filtros">
+          <h2 class="oculto-visual" data-i18n="cat.filtros"></h2>
+          <div id="facetas-contenido"></div>
+        </aside>
+        <section aria-labelledby="resumen">
+          <div id="chips"></div>
+          <div class="cat-cuerpo" id="cat-cuerpo">
+            <div class="cat-lista">
+              <div id="lista" class="productos"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
+              <nav class="paginacion" id="paginas" aria-label="Paginación"></nav>
+            </div>
+            <div class="mapa-cat-caja" id="mapa-cat-caja" hidden>
+              <div id="mapa-cat" class="mapa-cat"></div>
+              <p class="mapa-nota" id="mapa-nota" hidden></p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
-
-    <section class="seccion">
-      <div class="contenedor">
-        <h2 data-lang="es">Qué hacemos</h2><h2 data-lang="en">What we do</h2>
-        <div class="rejilla">
-          <div class="tarjeta">
-            <div class="icono-circulo" aria-hidden="true">🔬</div>
-            <h3 data-lang="es">Red de laboratorios</h3><h3 data-lang="en">Laboratory network</h3>
-            <p data-lang="es">Universidades, centros tecnológicos y empresas que realizan ensayos mecánicos experimentales.</p>
-            <p data-lang="en">Universities, technology centres and companies carrying out experimental mechanical testing.</p>
-          </div>
-          <div class="tarjeta">
-            <div class="icono-circulo" aria-hidden="true">⚙️</div>
-            <h3 data-lang="es">Catálogo compartido</h3><h3 data-lang="en">Shared catalogue</h3>
-            <p data-lang="es">Los socios publican los equipos de su laboratorio para facilitar colaboraciones y servicios.</p>
-            <p data-lang="en">Members publish their laboratory equipment to foster collaboration and services.</p>
-          </div>
-          <div class="tarjeta">
-            <div class="icono-circulo" aria-hidden="true">📅</div>
-            <h3 data-lang="es">Actividades</h3><h3 data-lang="en">Activities</h3>
-            <p data-lang="es">Jornadas, congresos, cursos y grupos de trabajo sobre técnicas de ensayo y normalización.</p>
-            <p data-lang="en">Workshops, conferences, courses and working groups on testing techniques and standards.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="seccion seccion-blanca">
-      <div class="contenedor">
-        <div class="barra-resultados">
-          <h2 style="margin:0" data-i18n="act.titulo"></h2>
-          <a href="actividades.html"><span data-lang="es">Ver todas</span><span data-lang="en">See all</span> →</a>
-        </div>
-        <div class="rejilla" id="noticias"></div>
-      </div>
-    </section>
-
-    <section class="seccion">
-      <div class="contenedor">
-        <div class="barra-resultados">
-          <h2 style="margin:0"><span data-lang="es">Últimos equipos añadidos</span><span data-lang="en">Latest equipment</span></h2>
-          <a href="catalogo.html"><span data-lang="es">Ver catálogo completo</span><span data-lang="en">Full catalogue</span> →</a>
-        </div>
-        <div class="productos productos-rejilla" id="ultimas"></div>
-      </div>
-    </section>
   </main>
 
   <script src="js/config.js"></script>
@@ -90,30 +67,6 @@
   <script src="js/ilustraciones.js"></script>
   <script src="js/componentes.js"></script>
   <script src="js/demo.js"></script>
-  <script src="js/noticias.js"></script>
-  <script>
-    (async () => {
-      let maquinas, nLabs, nMaq, ccaa, noticias;
-      try {
-        if (API.disponible) {
-          const [m, labs, not] = await Promise.all([
-            API.lista("maquinas", { perPage: 4, sort: "-created", expand: "laboratorio" }),
-            API.todos("laboratorios", { fields: "id,comunidad" }),
-            API.lista("noticias", { perPage: 3, sort: "-fecha" }),
-          ]);
-          maquinas = m.items; nMaq = m.totalItems; nLabs = labs.length;
-          ccaa = new Set(labs.map((l) => l.comunidad)).size; noticias = not.items;
-        } else {
-          maquinas = DEMO.maquinas.slice(0, 4); nMaq = DEMO.maquinas.length; nLabs = DEMO.labs.length;
-          ccaa = new Set(DEMO.labs.map((l) => l.comunidad)).size; noticias = DEMO.noticias;
-        }
-        $("#n-labs").textContent = nLabs; $("#n-maquinas").textContent = nMaq; $("#n-ccaa").textContent = ccaa;
-        $("#ultimas").replaceChildren(...maquinas.map(tarjetaMaquina));
-        $("#noticias").replaceChildren(...(noticias.length ? noticias.map(tarjetaNoticia) : [el("p", { class: "texto-gris" }, t("comun.vacio"))]));
-      } catch (e) {
-        aviso($("#ultimas"), mensajeError(e), "error");
-      }
-    })();
-  </script>
+  <script src="js/catalogo.js"></script>
 </body>
 </html>
