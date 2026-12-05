@@ -37,7 +37,7 @@ const TEXTOS = {
     "cat.similares": "Equipos similares en otros laboratorios", "cat.consultar": "Consultar disponibilidad", "cat.ubicadoEn": "Ubicado en",
     "cat.servicioNo": "Uso interno: consulta condiciones con el laboratorio", "cat.respuesta": "El responsable te responderá por correo electrónico.",
     "cat.sinResultados": "No hay equipos que coincidan con tu búsqueda.", "cat.prueba": "Prueba a quitar algún filtro o a buscar con otras palabras.",
-    "cat.buscarBoton": "Buscar en el catálogo",
+    "cat.buscarBoton": "Buscar en el catálogo", "cat.imagenMuestra": "Imagen de muestra, no es una foto del equipo real", "cat.servicioCorto": "Servicio externo",
 
     "mapa.titulo": "Mapa de laboratorios", "mapa.equipos": "equipos",
 
@@ -130,7 +130,7 @@ const TEXTOS = {
     "cat.similares": "Similar equipment in other laboratories", "cat.consultar": "Check availability", "cat.ubicadoEn": "Located in",
     "cat.servicioNo": "Internal use: ask the laboratory about conditions", "cat.respuesta": "The person in charge will reply by email.",
     "cat.sinResultados": "No equipment matches your search.", "cat.prueba": "Try removing a filter or searching with different words.",
-    "cat.buscarBoton": "Search the catalogue",
+    "cat.buscarBoton": "Search the catalogue", "cat.imagenMuestra": "Sample image, not a photo of the actual equipment", "cat.servicioCorto": "External service",
 
     "mapa.titulo": "Laboratory map", "mapa.equipos": "items",
 

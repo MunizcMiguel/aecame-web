@@ -11,28 +11,36 @@ function avisoDemo(contenedor) {
   if (!API.disponible) contenedor.prepend(el("div", { class: "aviso aviso-demo", role: "note" }, t("comun.demo")));
 }
 
+// Foto real del equipo o, si no tiene, ilustración de muestra del tipo con el sello "Example".
 function imagenMaquina(m, thumb) {
   const url = API.archivo(m, m.foto, thumb);
-  return url ? el("img", { src: url, alt: `${m.fabricante} ${m.modelo}`, loading: "lazy" }) : el("span", { "aria-hidden": "true" }, ICONO_TIPO[m.tipo] || "🧪");
+  if (url) return el("img", { src: url, alt: `${m.fabricante} ${m.modelo}`, loading: "lazy" });
+  const caja = el("span", { class: "muestra", title: t("cat.imagenMuestra") });
+  caja.innerHTML = ILUSTRACION(m.tipo); // SVG estático propio, sin datos del usuario
+  caja.append(el("span", { class: "sello-ejemplo", "aria-hidden": "true" }, "Example"),
+    el("span", { class: "oculto-visual" }, t("cat.imagenMuestra")));
+  return caja;
 }
 
-// Tarjeta de producto del catálogo: imagen y título enlazan a la ficha; la cifra destacada es la capacidad.
+// Tarjeta compacta del catálogo: toda la tarjeta enlaza a la ficha (enlace del título estirado).
 function tarjetaMaquina(m) {
   const lab = m.expand?.laboratorio || {};
   const url = `maquina.html?id=${encodeURIComponent(m.id)}`;
   const temp = temperatura(m);
+  const tieneCap = m.capacidad_kn || m.capacidad_texto;
   return el("article", { class: "producto" },
-    el("a", { href: url, class: "producto-img", tabindex: "-1", "aria-hidden": "true" }, imagenMaquina(m, "400x300")),
+    el("div", { class: "producto-img" }, imagenMaquina(m, "400x300")),
     el("div", { class: "producto-info" },
       m.oculta ? el("span", { class: "etiqueta etiqueta-roja" }, t("panel.oculta")) : null,
-      el("h3", { class: "producto-titulo" },
-        el("a", { href: url }, `${m.fabricante} ${m.modelo} – ${t("tipo." + m.tipo)}`)),
-      el("p", { class: "producto-lab" }, `${lab.nombre || ""}${lab.ciudad ? " · " + lab.ciudad : ""}`),
-      m.capacidad_kn || m.capacidad_texto ? el("p", { class: "producto-cifra" }, capacidad(m)) : null,
-      temp ? el("p", { class: "producto-dato" }, "🌡 " + temp) : null,
-      m.normas ? el("p", { class: "producto-dato" }, m.normas) : null,
-      m.servicio_externo ? el("p", { class: "producto-sello" }, el("span", { "aria-hidden": "true" }, "✔"), " ", t("cat.servicio")) : null,
-      el("a", { href: url + "#contactar", class: "boton boton-peq producto-boton" }, t("cat.consultar"))));
+      el("h3", { class: "producto-titulo" }, el("a", { href: url }, `${m.fabricante} ${m.modelo}`)),
+      el("p", { class: "producto-tipo" }, t("tipo." + m.tipo)),
+      tieneCap || temp ? el("p", { class: "producto-specs" },
+        tieneCap ? el("span", { class: "producto-cifra" }, capacidad(m)) : null,
+        temp ? el("span", { class: "producto-temp" }, "🌡 " + temp) : null) : null,
+      m.normas ? el("p", { class: "producto-normas", title: m.normas }, m.normas) : null,
+      el("p", { class: "producto-pie" },
+        el("span", { class: "producto-lab", title: lab.nombre }, `${lab.nombre || ""}${lab.ciudad ? " · " + lab.ciudad : ""}`),
+        m.servicio_externo ? el("span", { class: "producto-sello", title: t("cat.servicioSi") }, "✔ ", el("span", { class: "sello-texto" }, t("cat.servicioCorto"))) : null)));
 }
 
 // Formulario de contacto. destino: { laboratorio, maquina } (vacío = a la asociación).
