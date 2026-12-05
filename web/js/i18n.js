@@ -34,10 +34,12 @@ const TEXTOS = {
     "cat.cualquiera": "Cualquiera", "cat.hasta": "Hasta {x} kN", "cat.entre": "{x} a {y} kN", "cat.desde": "{x} kN o más",
     "cat.verMas": "Ver más", "cat.verMenos": "Ver menos", "cat.vistaRejilla": "Vista en cuadrícula", "cat.vistaLista": "Vista en lista",
     "cat.visitaLab": "Visita el laboratorio {x}", "cat.acercaDe": "Acerca de este equipo", "cat.otrosLab": "Más equipos de este laboratorio",
-    "cat.similares": "Equipos similares en otros laboratorios", "cat.consultar": "Consultar disponibilidad", "cat.ubicadoEn": "Ubicado en",
+    "cat.similares": "Equipos similares en otros laboratorios", "cat.consultar": "Contactar para reservar", "cat.ubicadoEn": "Ubicado en",
     "cat.servicioNo": "Uso interno: consulta condiciones con el laboratorio", "cat.respuesta": "El responsable te responderá por correo electrónico.",
     "cat.sinResultados": "No hay equipos que coincidan con tu búsqueda.", "cat.prueba": "Prueba a quitar algún filtro o a buscar con otras palabras.",
     "cat.buscarBoton": "Buscar en el catálogo", "cat.imagenMuestra": "Imagen de muestra, no es una foto del equipo real", "cat.servicioCorto": "Servicio externo",
+    "cat.vistaMapa": "Vista en mapa", "cat.sinUbicacion": "{n} equipos sin ubicación en el mapa", "cat.nEquipos": "{n} equipos", "cat.unEquipo": "1 equipo",
+    "cat.verTodosLab": "Ver todos en este laboratorio",
 
     "mapa.titulo": "Mapa de laboratorios", "mapa.equipos": "equipos",
 
@@ -127,10 +129,12 @@ const TEXTOS = {
     "cat.cualquiera": "Any", "cat.hasta": "Up to {x} kN", "cat.entre": "{x} to {y} kN", "cat.desde": "{x} kN & above",
     "cat.verMas": "See more", "cat.verMenos": "See less", "cat.vistaRejilla": "Grid view", "cat.vistaLista": "List view",
     "cat.visitaLab": "Visit the {x} laboratory", "cat.acercaDe": "About this equipment", "cat.otrosLab": "More equipment from this laboratory",
-    "cat.similares": "Similar equipment in other laboratories", "cat.consultar": "Check availability", "cat.ubicadoEn": "Located in",
+    "cat.similares": "Similar equipment in other laboratories", "cat.consultar": "Contact to book", "cat.ubicadoEn": "Located in",
     "cat.servicioNo": "Internal use: ask the laboratory about conditions", "cat.respuesta": "The person in charge will reply by email.",
     "cat.sinResultados": "No equipment matches your search.", "cat.prueba": "Try removing a filter or searching with different words.",
     "cat.buscarBoton": "Search the catalogue", "cat.imagenMuestra": "Sample image, not a photo of the actual equipment", "cat.servicioCorto": "External service",
+    "cat.vistaMapa": "Map view", "cat.sinUbicacion": "{n} items without a location on the map", "cat.nEquipos": "{n} items", "cat.unEquipo": "1 item",
+    "cat.verTodosLab": "See all in this laboratory",
 
     "mapa.titulo": "Laboratory map", "mapa.equipos": "items",
 

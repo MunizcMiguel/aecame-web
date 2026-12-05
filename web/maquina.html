@@ -91,10 +91,33 @@
           el("section", { class: "tarjeta", style: "margin-top:36px", id: "contactar" },
             el("h2", {}, t("cat.contactar")),
             el("p", { class: "dato" }, `${lab.nombre} — ${lab.institucion}`)),
-          filaProductos(t("cat.otrosLab"), delLab),
-          filaProductos(t("cat.similares"), similares));
+          filaProductos(t("cat.otrosLab"), delLab) || "",
+          filaProductos(t("cat.similares"), similares) || "");
         avisoDemo($("#contactar"));
         $("#contactar").append(formularioContacto({ maquina: m.id, laboratorio: lab.id }, nombre));
+        // Barra fija con el botón de reserva: aparece cuando el botón de la caja y el formulario no están a la vista.
+        const irAContacto = (ev) => {
+          ev.preventDefault();
+          history.replaceState(null, "", "#contactar");
+          $("#contactar").scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(() => $("#nombre")?.focus({ preventScroll: true }), 500);
+        };
+        raiz.querySelector(".caja-contacto .boton").addEventListener("click", irAContacto);
+        const barra = el("div", { class: "barra-reserva", role: "region", "aria-label": t("cat.consultar") },
+          el("div", { class: "contenedor" },
+            el("div", { class: "barra-reserva-info" },
+              el("strong", {}, nombre),
+              el("span", {}, [lab.ciudad, lab.acronimo || lab.nombre].filter(Boolean).join(" · "))),
+            el("a", { class: "boton", href: "#contactar", onclick: irAContacto }, t("cat.consultar"))));
+        document.body.append(barra);
+        document.body.classList.add("con-barra-reserva");
+        const visibles = new Set();
+        const vigia = new IntersectionObserver((entradas) => {
+          for (const e of entradas) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
+          barra.classList.toggle("visible", visibles.size === 0);
+        });
+        vigia.observe(raiz.querySelector(".caja-contacto .boton"));
+        vigia.observe($("#contactar form"));
         if (location.hash === "#contactar") $("#contactar").scrollIntoView();
       } catch (e) {
         aviso(raiz, mensajeError(e), "error");

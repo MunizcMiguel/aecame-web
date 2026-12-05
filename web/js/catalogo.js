@@ -27,7 +27,7 @@
     tipo: new Set(lista("tipo")), ccaa: new Set(lista("ccaa")), fab: new Set(lista("fab")),
     cap: url.get("cap") || "", serv: url.get("serv") === "1",
     orden: ORDENES[url.get("orden")] ? url.get("orden") : "destacados",
-    vista: url.get("vista") === "lista" ? "lista" : "rejilla",
+    vista: ["lista", "mapa"].includes(url.get("vista")) ? url.get("vista") : "rejilla",
     pagina: Number(url.get("p")) || 1,
   };
   const abiertas = new Set(); // facetas con "Ver más" desplegado
@@ -175,8 +175,22 @@
     ].filter(Boolean));
 
     $("#chips").replaceChildren(chips() || "");
-    resultado.className = "productos productos-" + estado.vista;
-    resultado.replaceChildren(...(pagina.length ? pagina.map(tarjetaMaquina) : [
+    const enMapa = estado.vista === "mapa";
+    document.body.classList.toggle("vista-mapa", enMapa);
+    $("#cat-cuerpo").classList.toggle("con-mapa", enMapa);
+    $("#mapa-cat-caja").hidden = !enMapa;
+    resultado.className = "productos productos-" + (enMapa ? "lista" : estado.vista);
+    const tarjeta = (m) => {
+      const a = tarjetaMaquina(m);
+      a.dataset.lab = m.laboratorio;
+      a.addEventListener("mouseenter", () => resaltarPin(m.laboratorio, true));
+      a.addEventListener("mouseleave", () => resaltarPin(m.laboratorio, false));
+      a.addEventListener("focusin", () => resaltarPin(m.laboratorio, true));
+      a.addEventListener("focusout", () => resaltarPin(m.laboratorio, false));
+      return a;
+    };
+    if (enMapa) pintarMapa(items);
+    resultado.replaceChildren(...(pagina.length ? pagina.map(tarjeta) : [
       el("div", { class: "sin-resultados-caja" },
         el("p", { class: "h-sin" }, t("cat.sinResultados")),
         el("p", { class: "texto-gris" }, t("cat.prueba")),
@@ -195,6 +209,78 @@
       nav.append(el("button", { type: "button", class: "pag", disabled: estado.pagina >= paginas, onclick: ir(estado.pagina + 1) }, t("comun.siguiente") + " ›"));
     }
     $("#contador-filtros").textContent = hayFiltros() ? ` (${total})` : "";
+  }
+
+  // ----- Vista en mapa (al estilo de los buscadores de alojamiento): una etiqueta por laboratorio -----
+  let mapa, capa, ultimaClave = "";
+  const pines = new Map(); // id de laboratorio -> marcador
+  function resaltarPin(labId, si) {
+    const p = pines.get(labId);
+    if (!p) return;
+    p.getElement()?.classList.toggle("activo", si);
+    p.setZIndexOffset(si ? 1000 : 0);
+  }
+  function resaltarTarjetas(labId, si) {
+    resultado.querySelectorAll(".producto").forEach((c) => c.classList.toggle("resaltado", si && c.dataset.lab === labId));
+  }
+
+  async function pintarMapa(items) {
+    let L;
+    try { L = await cargarLeaflet(); } catch { return aviso($("#mapa-cat"), t("comun.error"), "error"); }
+    if (estado.vista !== "mapa") return;
+    if (!mapa) {
+      mapa = mapaBase(L, $("#mapa-cat"));
+      capa = L.featureGroup().addTo(mapa);
+    }
+    mapa.invalidateSize();
+    // Agrupa los equipos filtrados por laboratorio.
+    const grupos = new Map();
+    let sinUbicacion = 0;
+    for (const m of items) {
+      const lab = m.expand?.laboratorio;
+      if (!tieneUbicacion(lab)) { sinUbicacion++; continue; }
+      if (!grupos.has(lab.id)) grupos.set(lab.id, { lab, equipos: [] });
+      grupos.get(lab.id).equipos.push(m);
+    }
+    capa.clearLayers();
+    pines.clear();
+    for (const { lab, equipos } of grupos.values()) {
+      const n = equipos.length;
+      const icono = L.divIcon({
+        className: "pin-cat-ancla", iconSize: null, popupAnchor: [0, -30],
+        html: `<span class="pin-cat"><span class="pin-cat-lab"></span><span class="pin-cat-n">${n}</span></span>`,
+      });
+      const pin = L.marker([lab.ubicacion.lat, lab.ubicacion.lon], {
+        icon: icono, title: `${lab.nombre} — ${n === 1 ? t("cat.unEquipo") : t("cat.nEquipos", { n })}`, riseOnHover: true,
+      });
+      pin.on("add", () => { pin.getElement().querySelector(".pin-cat-lab").textContent = lab.acronimo || lab.ciudad || lab.nombre; });
+      const urlLab = `laboratorio.html?id=${encodeURIComponent(lab.id)}`;
+      pin.bindPopup(() => el("div", { class: "popup-cat" },
+        el("strong", {}, lab.nombre),
+        el("div", { class: "texto-gris" }, [lab.ciudad, lab.institucion].filter(Boolean).join(" · ")),
+        el("ul", {}, equipos.slice(0, 6).map((m) => el("li", {},
+          el("a", { href: `maquina.html?id=${encodeURIComponent(m.id)}` }, `${m.fabricante} ${m.modelo}`),
+          el("span", { class: "texto-gris" }, " · " + t("tipo." + m.tipo))))),
+        el("a", { href: urlLab, class: "popup-cat-todos" }, n > 6 ? `${t("cat.verTodosLab")} (${n}) ›` : t("cat.verTodosLab") + " ›")), { maxWidth: 280 });
+      pin.on("mouseover", () => resaltarTarjetas(lab.id, true));
+      pin.on("mouseout", () => resaltarTarjetas(lab.id, false));
+      pin.on("click", () => {
+        const primera = resultado.querySelector(`.producto[data-lab="${CSS.escape(lab.id)}"]`);
+        if (primera && matchMedia("(min-width: 861px)").matches) primera.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      capa.addLayer(pin);
+      pines.set(lab.id, pin);
+    }
+    const nota = $("#mapa-nota");
+    nota.hidden = !sinUbicacion;
+    nota.textContent = sinUbicacion ? t("cat.sinUbicacion", { n: sinUbicacion }) : "";
+    // Reencuadra solo cuando cambia el conjunto de laboratorios (no al pasar de página).
+    const clave = [...grupos.keys()].sort().join(",");
+    if (clave !== ultimaClave) {
+      ultimaClave = clave;
+      if (grupos.size) mapa.fitBounds(capa.getBounds(), { padding: [40, 40], maxZoom: 11 });
+      else mapa.setView([40.2, -3.6], 5);
+    }
   }
 
   function actualizar() {

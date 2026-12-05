@@ -28,6 +28,7 @@
           <div class="vistas" role="group">
             <button type="button" data-vista="rejilla" data-i18n-title="cat.vistaRejilla"><span aria-hidden="true">▦</span><span class="oculto-visual" data-i18n="cat.vistaRejilla"></span></button>
             <button type="button" data-vista="lista" data-i18n-title="cat.vistaLista"><span aria-hidden="true">☰</span><span class="oculto-visual" data-i18n="cat.vistaLista"></span></button>
+            <button type="button" data-vista="mapa" data-i18n-title="cat.vistaMapa"><span aria-hidden="true">🗺️</span><span class="oculto-visual" data-i18n="cat.vistaMapa"></span></button>
           </div>
           <label class="selector-orden"><span data-i18n="cat.ordenar"></span>
             <select id="orden"></select></label>
@@ -41,8 +42,16 @@
         </aside>
         <section aria-labelledby="resumen">
           <div id="chips"></div>
-          <div id="lista" class="productos"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
-          <nav class="paginacion" id="paginas" aria-label="Paginación"></nav>
+          <div class="cat-cuerpo" id="cat-cuerpo">
+            <div class="cat-lista">
+              <div id="lista" class="productos"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
+              <nav class="paginacion" id="paginas" aria-label="Paginación"></nav>
+            </div>
+            <div class="mapa-cat-caja" id="mapa-cat-caja" hidden>
+              <div id="mapa-cat" class="mapa-cat"></div>
+              <p class="mapa-nota" id="mapa-nota" hidden></p>
+            </div>
+          </div>
         </section>
       </div>
     </div>
