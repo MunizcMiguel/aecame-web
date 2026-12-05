@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso socios · AECAME</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="contenedor">
+      <a href="index.html" class="logo">AECA<span>ME</span></a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="index.html#asociacion">La asociación</a></li>
+          <li><a href="catalogo.html">Catálogo de equipos</a></li>
+          <li><a href="login.html" class="activo">Acceso socios</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section>
+    <div class="contenedor caja-login">
+      <div class="tarjeta">
+        <h2>Acceso socios</h2>
+        <div class="aviso">Maqueta: el inicio de sesión real se activará en la fase 2 (Supabase).</div>
+        <form onsubmit="event.preventDefault(); alert('El login aún no está activo (fase 2 del plan).');">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" required autocomplete="email">
+          <label for="pass">Contraseña</label>
+          <input type="password" id="pass" required autocomplete="current-password">
+          <button class="boton" type="submit">Entrar</button>
+        </form>
+        <p class="dato" style="margin-top:16px">¿Aún no eres socio? <a href="#">Solicita el alta</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="contenedor">© 2026 AECAME</div>
+  </footer>
+</body>
+</html>
