@@ -49,9 +49,13 @@ function capacidad(m) {
 }
 
 function temperatura(m) {
-  if (m.temp_min == null && m.temp_max == null) return "";
-  if (!m.temp_min && !m.temp_max) return "";
-  return `${m.temp_min ?? "?"} °C … ${m.temp_max ?? "?"} °C`;
+  // La API guarda 0 en los números vacíos: 0 se trata como "sin dato".
+  const min = m.temp_min || null, max = m.temp_max || null;
+  if (min === null && max === null) return "";
+  const es = idioma() === "es";
+  if (min === null) return `${es ? "hasta" : "up to"} ${max} °C`;
+  if (max === null) return `${es ? "desde" : "from"} ${min} °C`;
+  return `${min} °C … ${max} °C`;
 }
 
 const AECAME = {
