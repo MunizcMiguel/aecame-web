@@ -5,7 +5,7 @@
 
 const TEXTOS = {
   es: {
-    "nav.inicio": "Inicio", "nav.info": "Info AECAME", "nav.asociacion": "La asociación", "nav.actividades": "Actividades",
+    "nav.inicio": "Inicio", "nav.asociacion": "¿Qué es AECAME?", "nav.actividades": "Actividades",
     "nav.catalogo": "Catálogo", "nav.mapa": "Mapa", "nav.socios": "Hazte socio", "nav.contacto": "Contacto",
     "nav.acceso": "Acceso socios", "nav.panel": "Mi panel", "nav.admin": "Administración", "nav.salir": "Salir",
     "nav.menu": "Menú",
@@ -100,7 +100,7 @@ const TEXTOS = {
     "ccaa.murcia": "Región de Murcia", "ccaa.navarra": "Navarra", "ccaa.pais_vasco": "País Vasco", "ccaa.valencia": "Comunitat Valenciana",
   },
   en: {
-    "nav.inicio": "Home", "nav.info": "Info AECAME", "nav.asociacion": "About us", "nav.actividades": "Activities",
+    "nav.inicio": "Home", "nav.asociacion": "What is AECAME?", "nav.actividades": "Activities",
     "nav.catalogo": "Catalogue", "nav.mapa": "Map", "nav.socios": "Join us", "nav.contacto": "Contact",
     "nav.acceso": "Member login", "nav.panel": "My dashboard", "nav.admin": "Administration", "nav.salir": "Log out",
     "nav.menu": "Menu",

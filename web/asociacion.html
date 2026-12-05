@@ -3,16 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>La asociación · AECAME</title>
-  <meta name="description" content="Quiénes somos: fines, junta directiva y estatutos de AECAME.">
+  <title>¿Qué es AECAME? · Asociación Española de Caracterización Mecánica Experimental</title>
+  <meta name="description" content="Qué es AECAME: fines, actividad, junta directiva y estatutos de la Asociación Española de Caracterización Mecánica Experimental.">
+  <meta property="og:title" content="¿Qué es AECAME?">
+  <meta property="og:description" content="Red de laboratorios de ensayo mecánico de España y catálogo compartido de equipos.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-pagina="asociacion">
   <main>
+    <div class="hero">
+      <div class="contenedor">
+        <h1 data-lang="es">Asociación Española de Caracterización Mecánica Experimental</h1>
+        <h1 data-lang="en">Spanish Association for Experimental Mechanical Characterisation</h1>
+        <p data-lang="es">Conectamos a los laboratorios de ensayo mecánico de España para compartir conocimiento,
+          capacidades experimentales y equipamiento.</p>
+        <p data-lang="en">We connect mechanical testing laboratories across Spain to share knowledge,
+          experimental capabilities and equipment.</p>
+        <div class="botones">
+          <a href="./" class="boton"><span data-lang="es">Explorar el catálogo de equipos</span><span data-lang="en">Explore the equipment catalogue</span></a>
+          <a href="socios.html" class="boton boton-claro" data-i18n="nav.socios"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="contenedor">
+      <div class="cifras" id="cifras">
+        <div class="cifra"><strong id="n-labs">–</strong><span data-lang="es">laboratorios</span><span data-lang="en">laboratories</span></div>
+        <div class="cifra"><strong id="n-maquinas">–</strong><span data-lang="es">equipos de ensayo</span><span data-lang="en">testing machines</span></div>
+        <div class="cifra"><strong id="n-ccaa">–</strong><span data-lang="es">comunidades autónomas</span><span data-lang="en">regions</span></div>
+      </div>
+    </div>
+
     <section class="seccion">
       <div class="contenedor estrecho">
-        <h1 data-i18n="nav.asociacion"></h1>
+        <h2 data-i18n="nav.asociacion" style="margin-top:0"></h2>
         <div class="aviso aviso-pendiente" role="note">
           <span data-lang="es">Los textos marcados en amarillo son provisionales y deben sustituirse por la información oficial de la asociación.</span>
           <span data-lang="en">Text highlighted in yellow is provisional and must be replaced with the association's official information.</span>
@@ -43,7 +69,29 @@
           </ul>
         </div>
 
-        <h2><span data-lang="es">Junta directiva</span><span data-lang="en">Board</span></h2>
+        <h2 style="margin-top:40px"><span data-lang="es">Qué hacemos</span><span data-lang="en">What we do</span></h2>
+        <div class="rejilla">
+          <div class="tarjeta">
+            <div class="icono-circulo" aria-hidden="true">🔬</div>
+            <h3 data-lang="es">Red de laboratorios</h3><h3 data-lang="en">Laboratory network</h3>
+            <p data-lang="es">Universidades, centros tecnológicos y empresas que realizan ensayos mecánicos experimentales.</p>
+            <p data-lang="en">Universities, technology centres and companies carrying out experimental mechanical testing.</p>
+          </div>
+          <div class="tarjeta">
+            <div class="icono-circulo" aria-hidden="true">⚙️</div>
+            <h3 data-lang="es">Catálogo compartido</h3><h3 data-lang="en">Shared catalogue</h3>
+            <p data-lang="es">Los socios publican los equipos de su laboratorio para facilitar colaboraciones y servicios.</p>
+            <p data-lang="en">Members publish their laboratory equipment to foster collaboration and services.</p>
+          </div>
+          <div class="tarjeta">
+            <div class="icono-circulo" aria-hidden="true">📅</div>
+            <h3 data-lang="es">Actividades</h3><h3 data-lang="en">Activities</h3>
+            <p data-lang="es">Jornadas, congresos, cursos y grupos de trabajo sobre técnicas de ensayo y normalización.</p>
+            <p data-lang="en">Workshops, conferences, courses and working groups on testing techniques and standards.</p>
+          </div>
+        </div>
+
+        <h2 style="margin-top:40px"><span data-lang="es">Junta directiva</span><span data-lang="en">Board</span></h2>
         <div class="rejilla">
           <div class="tarjeta"><span class="etiqueta"><span data-lang="es">Presidencia</span><span data-lang="en">President</span></span><h3 class="marca-pendiente" style="margin-top:8px">Nombre Apellido</h3><p class="dato marca-pendiente">Institución</p></div>
           <div class="tarjeta"><span class="etiqueta"><span data-lang="es">Vicepresidencia</span><span data-lang="en">Vice-president</span></span><h3 class="marca-pendiente" style="margin-top:8px">Nombre Apellido</h3><p class="dato marca-pendiente">Institución</p></div>
@@ -56,6 +104,7 @@
           <li class="marca-pendiente"><span data-lang="es">Estatutos de la asociación (PDF)</span><span data-lang="en">Articles of association (PDF, Spanish)</span></li>
           <li class="marca-pendiente"><span data-lang="es">Actas de asambleas</span><span data-lang="en">Minutes of general meetings</span></li>
         </ul>
+
       </div>
     </section>
   </main>
@@ -64,5 +113,23 @@
   <script src="js/i18n.js"></script>
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/demo.js"></script>
+  <script>
+    (async () => {
+      try {
+        let nLabs, nMaq, ccaa;
+        if (API.disponible) {
+          const [m, labs] = await Promise.all([
+            API.lista("maquinas", { perPage: 1, fields: "id" }),
+            API.todos("laboratorios", { fields: "id,comunidad" }),
+          ]);
+          nMaq = m.totalItems; nLabs = labs.length; ccaa = new Set(labs.map((l) => l.comunidad)).size;
+        } else {
+          nMaq = DEMO.maquinas.length; nLabs = DEMO.labs.length; ccaa = new Set(DEMO.labs.map((l) => l.comunidad)).size;
+        }
+        $("#n-labs").textContent = nLabs; $("#n-maquinas").textContent = nMaq; $("#n-ccaa").textContent = ccaa;
+      } catch { /* las cifras se quedan en "–" */ }
+    })();
+  </script>
 </body>
 </html>
