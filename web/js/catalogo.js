@@ -58,7 +58,7 @@
   for (const m of todos) {
     const l = m.expand?.laboratorio || {};
     m._texto = sinAcentos([m.fabricante, m.modelo, m.normas, m.descripcion, m.descripcion_en, m.capacidad_texto,
-      t("tipo." + m.tipo), l.nombre, l.institucion, l.ciudad, t("ccaa." + l.comunidad)].join(" "));
+      t("tipo." + m.tipo), l.nombre, l.acronimo, l.institucion, l.ciudad, t("ccaa." + l.comunidad)].join(" "));
     m._ccaa = l.comunidad || "";
   }
 

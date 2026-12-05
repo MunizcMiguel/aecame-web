@@ -138,8 +138,8 @@
       accion("⬇ " + t("admin.exportEquipos"), async () => {
         const ms = await API.todos("maquinas", { sort: "laboratorio.nombre,tipo", expand: "laboratorio" });
         descargarCSV(`aecame-equipos-${hoy}.csv`,
-          ["Laboratorio", "Institución", "Ciudad", "Comunidad", "Tipo", "Fabricante", "Modelo", "Capacidad (kN)", "Capacidad (otras)", "T mín (°C)", "T máx (°C)", "Normas", "Año", "Servicio externo", "Oculta", "Alta"],
-          ms.map((m) => { const l = m.expand?.laboratorio || {}; return [l.nombre, l.institucion, l.ciudad, t("ccaa." + l.comunidad), t("tipo." + m.tipo), m.fabricante, m.modelo, m.capacidad_kn || "", m.capacidad_texto, m.temp_min || "", m.temp_max || "", m.normas, m.anio || "", m.servicio_externo ? "Sí" : "No", m.oculta ? "Sí" : "No", m.created.slice(0, 10)]; }));
+          ["Laboratorio", "Acrónimo", "Institución", "Ciudad", "Comunidad", "Tipo", "Fabricante", "Modelo", "Capacidad (kN)", "Capacidad (otras)", "T mín (°C)", "T máx (°C)", "Normas", "Año", "Servicio externo", "Oculta", "Alta"],
+          ms.map((m) => { const l = m.expand?.laboratorio || {}; return [l.nombre, l.acronimo, l.institucion, l.ciudad, t("ccaa." + l.comunidad), t("tipo." + m.tipo), m.fabricante, m.modelo, m.capacidad_kn || "", m.capacidad_texto, m.temp_min || "", m.temp_max || "", m.normas, m.anio || "", m.servicio_externo ? "Sí" : "No", m.oculta ? "Sí" : "No", m.created.slice(0, 10)]; }));
       }, ""),
       accion("⬇ " + t("admin.exportUsuarios"), async () => {
         const us = await API.todos("users", { sort: "name" });

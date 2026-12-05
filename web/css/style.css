@@ -284,6 +284,7 @@ dialog h2 { margin-top: 0; }
 .producto-normas { font-size: .76rem; color: var(--gris); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .producto-pie { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: auto 0 0; padding-top: 6px; border-top: 1px solid #eef1f5; font-size: .76rem; }
 .producto-info > .producto-specs + .producto-pie, .producto-info > .producto-normas + .producto-pie { margin-top: 6px; }
+.producto-ciudad { text-transform: uppercase; font-weight: 600; letter-spacing: .3px; }
 .producto-lab { color: var(--azul-claro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .producto-sello { color: var(--ok); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 .producto-sello .sello-texto { display: none; }

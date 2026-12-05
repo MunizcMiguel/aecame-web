@@ -45,7 +45,7 @@
 
         raiz.replaceChildren(
           el("p", { class: "migas" }, el("a", { href: "catalogo.html" }, "← " + t("cat.titulo")), " · ", el("a", { href: "mapa.html" }, t("mapa.titulo"))),
-          el("h1", {}, lab.nombre),
+          el("h1", {}, lab.nombre, lab.acronimo ? ` (${lab.acronimo})` : ""),
           el("div", { class: "rejilla-2" },
             el("div", {},
               el("table", { class: "tabla-datos" }, el("tbody", {}, filas.map(([k, v]) => el("tr", {}, el("th", { scope: "row" }, k), el("td", {}, v))))),

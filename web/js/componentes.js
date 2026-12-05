@@ -39,7 +39,10 @@ function tarjetaMaquina(m) {
         temp ? el("span", { class: "producto-temp" }, "🌡 " + temp) : null) : null,
       m.normas ? el("p", { class: "producto-normas", title: m.normas }, m.normas) : null,
       el("p", { class: "producto-pie" },
-        el("span", { class: "producto-lab", title: lab.nombre }, `${lab.nombre || ""}${lab.ciudad ? " · " + lab.ciudad : ""}`),
+        // CIUDAD (ACRÓNIMO); sin acrónimo se usa el nombre del laboratorio.
+        el("span", { class: "producto-lab", title: [lab.nombre, lab.institucion].filter(Boolean).join(" — ") },
+          lab.ciudad ? el("span", { class: "producto-ciudad" }, lab.ciudad) : null,
+          lab.acronimo || lab.nombre ? ` (${lab.acronimo || lab.nombre})` : ""),
         m.servicio_externo ? el("span", { class: "producto-sello", title: t("cat.servicioSi") }, "✔ ", el("span", { class: "sello-texto" }, t("cat.servicioCorto"))) : null)));
 }
 

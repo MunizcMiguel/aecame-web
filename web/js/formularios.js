@@ -59,6 +59,7 @@ function formularioLaboratorio(lab, alGuardar) {
   const form = el("form", {},
     el("div", { class: "campos" },
       campo("nombre", "panel.nombreLab", { required: true, maxlength: 200, value: lab.nombre || "" }),
+      campo("acronimo", "panel.acronimo", { required: true, maxlength: 20, placeholder: t("panel.acronimoPh"), value: lab.acronimo || "" }),
       campo("institucion", "cat.institucion", { required: true, maxlength: 200, value: lab.institucion || "" }),
       campo("departamento", "panel.departamento", { maxlength: 200, value: lab.departamento || "" }),
       campo("web", "cat.web", { type: "url", placeholder: "https://", value: lab.web || "" }),
@@ -88,7 +89,7 @@ function formularioLaboratorio(lab, alGuardar) {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(form).entries());
     const datos = {
-      nombre: d.nombre, institucion: d.institucion, departamento: d.departamento, web: d.web, direccion: d.direccion,
+      nombre: d.nombre, acronimo: d.acronimo.trim(), institucion: d.institucion, departamento: d.departamento, web: d.web, direccion: d.direccion,
       ciudad: d.ciudad, comunidad: d.comunidad, descripcion: d.descripcion, descripcion_en: d.descripcion_en,
       ubicacion: d.lat ? { lat: Number(d.lat), lon: Number(d.lon) } : { lat: 0, lon: 0 },
     };
