@@ -66,6 +66,7 @@ const AECAME = {
   const pagina = document.body.dataset.pagina || "";
   const enlaces = [
     ["./", "nav.catalogo", "catalogo"],
+    ["repositorios.html", "nav.repositorios", "repositorios"],
     ["asociacion.html", "nav.asociacion", "asociacion"],
     ["actividades.html", "nav.actividades", "actividades"],
     ["mapa.html", "nav.mapa", "mapa"],

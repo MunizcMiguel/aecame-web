@@ -64,13 +64,14 @@ const DEMO = (() => {
 // ---------------------------------------------------------------------------
 const DEMO_SERVIDOR = (() => {
   const CLAVE = "aecame_demo_db";
-  const VERSION = 1;
+  const VERSION = 2;
   const RELACIONES = {
     maquinas: { laboratorio: "laboratorios" },
     laboratorios: { responsable: "users" },
     mensajes: { laboratorio: "laboratorios", maquina: "maquinas" },
+    repositorios: { laboratorio: "laboratorios", autor: "users" },
   };
-  const NUMERICOS = new Set(["anio", "capacidad_kn", "temp_min", "temp_max"]);
+  const NUMERICOS = new Set(["anio", "capacidad_kn", "temp_min", "temp_max", "n_registros"]);
   const ahora = (offsetDias = 0) => new Date(Date.now() + offsetDias * 864e5).toISOString().replace("T", " ");
   const nuevoId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);
 
@@ -90,7 +91,43 @@ const DEMO_SERVIDOR = (() => {
       { id: "msg3", laboratorio: "", maquina: "", nombre: "Marta Ejemplo", email: "marta@ejemplo.es", institucion: "", telefono: "", asunto: "Información para asociarse", texto: "Quería saber la cuota anual para un laboratorio universitario.", acepta_privacidad: true, leido: false, created: ahora(-2) },
     ].map((m) => reg("mensajes", m));
     const noticias = DEMO.noticias.map((n) => reg("noticias", { publicada: true, lugar: "", enlace: "", cuerpo_en: "", ...n }));
-    return { version: VERSION, users, laboratorios, maquinas, mensajes, noticias };
+    const repositorios = repositoriosEjemplo().map((r) => reg("repositorios", resumir(r)));
+    return { version: VERSION, users, laboratorios, maquinas, mensajes, noticias, repositorios };
+  }
+
+  // Repositorios de datos ficticios (valores inventados, solo para la demostración).
+  function repositoriosEjemplo() {
+    const comun = { descripcion_en: "", titulo_en: "", referencia: "", archivo: "", oculto: false, licencia: "cc_by" };
+    const traccion = [];
+    [[20, 392, 548, 25.5, 64, 207], [20, 385, 541, 24.1, 63, 205], [20, 398, 552, 26.0, 65, 209], [-40, 431, 596, 23.2, 61, 211], [-40, 425, 589, 22.8, 60, 210], [300, 291, 512, 21.4, 58, 186], [300, 284, 505, 22.0, 59, 184]]
+      .forEach(([T, rp, rm, a, z, e], i) => traccion.push({ probeta: `T-${i + 1}`, material: "S355J2", familia: "acero", condicion: "laminado en caliente", orientacion: "L", norma: "ISO 6892-1", temperatura_c: T, rp02_mpa: rp, rm_mpa: rm, a_pct: a, z_pct: z, e_gpa: e }));
+    [[20, 281, 312, 12.5, 69], [20, 276, 309, 13.1, 68.5], [20, 285, 316, 12.2, 69.3]]
+      .forEach(([T, rp, rm, a, e], i) => traccion.push({ probeta: `A-${i + 1}`, material: "AA 6061-T6", familia: "aluminio", condicion: "T6", orientacion: "L", norma: "ISO 6892-1", temperatura_c: T, rp02_mpa: rp, rm_mpa: rm, a_pct: a, e_gpa: e }));
+    const charpy = [];
+    [[-60, 18], [-60, 24], [-40, 41], [-40, 47], [-20, 88], [-20, 95], [0, 132], [0, 128], [20, 151], [20, 157]]
+      .forEach(([T, kv], i) => charpy.push({ probeta: `C-${i + 1}`, material: "S355J2", familia: "acero", condicion: "laminado en caliente", orientacion: "L-T", norma: "ISO 148-1", temperatura_c: T, entalla: "V", energia_j: kv }));
+    const dureza = [];
+    [["AA 6061-T6", "T6", [106, 108, 104, 107]], ["AA 7075-T6", "T6", [175, 178, 172]], ["AA 2024-T3", "T3", [137, 140, 135]]]
+      .forEach(([m, c, vals]) => vals.forEach((v, i) => dureza.push({ probeta: `${m.slice(3, 7)}-${i + 1}`, material: m, familia: "aluminio", condicion: c, norma: "ISO 6507-1", temperatura_c: 20, escala: "HV10", dureza: v })));
+    return [
+      { ...comun, id: "rep1", titulo: "Tracción de S355J2 y AA 6061-T6 a varias temperaturas (ejemplo)", titulo_en: "Tensile tests on S355J2 and AA 6061-T6 at several temperatures (example)",
+        descripcion: "Datos ficticios para la demostración de los repositorios. Probetas cilíndricas de 8 mm de diámetro mecanizadas de chapa de 20 mm.", plantilla: "traccion", datos: traccion,
+        laboratorio: "lab1", autor: "udemo1", autor_nombre: "Usuario de prueba", autor_institucion: "Universidad de ejemplo", created: ahora(-12) },
+      { ...comun, id: "rep2", titulo: "Curva de transición Charpy del S355J2 (ejemplo)", descripcion: "Datos ficticios para la demostración. Probetas Charpy V normalizadas de 10 × 10 mm.",
+        plantilla: "impacto", datos: charpy, laboratorio: "lab3", autor: "udemo1", autor_nombre: "Usuario de prueba", autor_institucion: "Universidad de ejemplo", referencia: "10.0000/ejemplo.2026.001", created: ahora(-5) },
+      { ...comun, id: "rep3", titulo: "Dureza Vickers de aleaciones de aluminio (ejemplo)", descripcion: "Datos ficticios para la demostración.", plantilla: "dureza", datos: dureza,
+        laboratorio: "lab2", autor: "udemo2", autor_nombre: "Socio de ejemplo", autor_institucion: "Centro tecnológico de ejemplo", licencia: "cc0", created: ahora(-2) },
+    ];
+  }
+
+  // Igual que el servidor real: número de registros y lista de materiales a partir de los datos.
+  function resumir(r) {
+    if (!Array.isArray(r.datos)) { r.datos = null; return r; }
+    const vistos = new Map();
+    for (const f of r.datos) { const m = String(f.material || "").trim(); if (m && !vistos.has(m.toLowerCase())) vistos.set(m.toLowerCase(), m); }
+    r.n_registros = r.datos.length;
+    r.materiales = [...vistos.values()].join("; ");
+    return r;
   }
 
   let db;
@@ -177,6 +214,7 @@ const DEMO_SERVIDOR = (() => {
     if (col === "noticias" && !r.publicada) return yo?.rol === "admin";
     if (col === "mensajes") return !!yo && (yo.rol === "admin" || (!!r.laboratorio && valor(col, r, "laboratorio.responsable") === yo.id));
     if (col === "users") return !!yo && (yo.rol === "admin" || r.id === yo.id);
+    if (col === "repositorios" && r.oculto) return !!yo && (yo.rol === "admin" || r.autor === yo.id);
     return true;
   }
 
@@ -193,7 +231,8 @@ const DEMO_SERVIDOR = (() => {
   }
   function tipar(d) {
     for (const [k, v] of Object.entries(d)) {
-      if (v === "true" || v === "false") d[k] = v === "true";
+      if (k === "datos" && typeof v === "string") d[k] = v ? JSON.parse(v) : null;
+      else if (v === "true" || v === "false") d[k] = v === "true";
       else if (NUMERICOS.has(k)) d[k] = v === "" || v === null ? null : Number(v);
     }
     return d;
@@ -236,6 +275,11 @@ const DEMO_SERVIDOR = (() => {
       if (method === "POST") {
         const d = tipar(await aDatos(body));
         if (col !== "mensajes" && col !== "users" && !yo) throw error(403, "Inicia sesión.");
+        if (col === "repositorios") {
+          if (!yo.aprobado) throw error(403, "Tu cuenta aún no está aprobada.");
+          Object.assign(d, { autor: yo.id, autor_nombre: yo.name || "", autor_institucion: yo.institucion || "", oculto: false });
+          resumir(d);
+        }
         if (col === "users") {
           if (datos.users.some((x) => x.email.toLowerCase() === String(d.email).toLowerCase()))
             throw error(400, "Failed to create record.", { email: { message: "Ya existe una cuenta con este correo." } });
@@ -257,7 +301,12 @@ const DEMO_SERVIDOR = (() => {
         const d = tipar(await aDatos(body));
         delete d.passwordConfirm;
         delete d.oldPassword;
+        if (col === "repositorios") {
+          if (yo?.rol !== "admin" && r.autor !== yo?.id) throw error(403, "No autorizado.");
+          if (yo?.rol !== "admin") { delete d.oculto; delete d.autor; }
+        }
         Object.assign(r, d, { updated: ahora() });
+        if (col === "repositorios") resumir(r);
         guardar();
         return expandir(col, r, query.expand);
       }

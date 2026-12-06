@@ -132,6 +132,21 @@
           : el("p", { class: "texto-gris" }, t("comun.vacio"))));
   }
 
+  // ----- Repositorios de datos -----
+  async function pintarDatos(panel) {
+    const [labs, reps] = await Promise.all([misLabs(), listarRepositorios(`autor = "${yoId}"`)]);
+    const recargar = () => pintarDatos(panel);
+    panel.replaceChildren(
+      el("div", { class: "botones", style: "margin-bottom:16px" },
+        el("button", { class: "boton", type: "button", disabled: !yo.aprobado, onclick: () => formularioRepositorio(null, labs, recargar) }, "+ " + t("rep.subir")),
+        el("a", { class: "boton boton-borde", href: "repositorios.html#plantillas" }, t("rep.plantillas"))),
+      el("div", { class: "lista-items" },
+        reps.length ? reps.map((r) => itemRepositorio(r, [
+          el("button", { class: "boton boton-borde boton-peq", type: "button", disabled: !yo.aprobado, onclick: () => formularioRepositorio(r, labs, recargar) }, t("comun.editar")),
+          botonBorrar("repositorios", r.id, recargar)]))
+          : el("p", { class: "texto-gris" }, t("comun.vacio"))));
+  }
+
   // ----- Mensajes -----
   await pintarPestanas();
 
@@ -140,6 +155,7 @@
       { id: "perfil", clave: "panel.perfil", pintar: pintarPerfil },
       { id: "laboratorios", clave: "panel.labs", pintar: pintarLabs },
       { id: "equipos", clave: "panel.equipos", pintar: pintarEquipos },
+      { id: "datos", clave: "panel.datos", pintar: pintarDatos },
       { id: "mensajes", clave: "panel.mensajes", contador: noLeidos || null, pintar: (p) => pintarMensajes(p, filtroMensajes) },
     ], yo.aprobado ? "equipos" : "perfil");
   }

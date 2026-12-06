@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repositorios de datos · AECAME</title>
+  <meta name="description" content="Bases de datos de ensayos mecánicos compartidas por los socios de AECAME: busca por material, descarga los datos y las plantillas para aportar nuevos resultados.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="repositorios">
+  <main class="seccion">
+    <div class="contenedor" id="raiz">
+      <h1 data-i18n="rep.titulo"></h1>
+      <p class="intro-rep" data-i18n="rep.intro"></p>
+      <div id="avisos"></div>
+
+      <form class="buscador-rep" id="form-rep" role="search">
+        <label for="q" class="oculto-visual" data-i18n="rep.buscarMaterial"></label>
+        <input type="search" id="q" data-i18n-ph="rep.buscarPh" autocomplete="off">
+        <label for="f-ensayo" class="oculto-visual" data-i18n="rep.ensayo"></label>
+        <select id="f-ensayo"></select>
+        <button type="submit" class="boton"><span aria-hidden="true">🔍</span> <span data-i18n="comun.buscar"></span></button>
+      </form>
+
+      <div class="barra-rep">
+        <p id="resumen-rep" aria-live="polite"></p>
+        <div class="botones" id="acciones-rep"></div>
+      </div>
+
+      <section id="disponibles" aria-live="polite"></section>
+      <div id="lista-rep" class="lista-items"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
+
+      <section class="seccion-plantillas" id="plantillas" aria-labelledby="h-plantillas">
+        <h2 id="h-plantillas" data-i18n="rep.plantillas"></h2>
+        <p data-i18n="rep.plantillasIntro"></p>
+        <ol class="pasos-rep">
+          <li data-i18n="rep.paso1"></li>
+          <li data-i18n="rep.paso2"></li>
+          <li data-i18n="rep.paso3"></li>
+        </ol>
+        <div class="rejilla rejilla-plantillas" id="lista-plantillas"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/formularios.js"></script>
+  <script src="js/repositorios.js"></script>
+  <script>
+    (async () => {
+      avisoDemo($("#avisos"));
+      const q = $("#q"), selEnsayo = $("#f-ensayo");
+      selEnsayo.add(new Option(t("rep.todosEnsayos"), ""));
+      PLANTILLAS.forEach((p) => selEnsayo.add(new Option(nombrePlantilla(p.id), p.id)));
+      selEnsayo.add(new Option(t("rep.otroFormato"), "-"));
+      q.value = parametro("q") || "";
+      selEnsayo.value = parametro("ensayo") || "";
+
+      // ----- plantillas -----
+      $("#lista-plantillas").replaceChildren(...PLANTILLAS.map((p) => el("article", { class: "tarjeta tarjeta-plantilla" },
+        el("h3", {}, el("span", { "aria-hidden": "true" }, p.icono + " "), nombrePlantilla(p.id)),
+        el("p", { class: "dato" }, p.cols.filter((c) => c.prop).map(textoCol).join(", ")),
+        el("div", { class: "botones" },
+          el("button", { type: "button", class: "boton boton-peq", onclick: (ev) => { const b = ev.currentTarget; b.disabled = true; descargarPlantillaExcel(p).catch((e) => alert(e.message)).finally(() => { b.disabled = false; }); } }, "⬇ Excel"),
+          el("button", { type: "button", class: "boton boton-borde boton-peq", onclick: () => descargarPlantillaCSV(p) }, "⬇ CSV")),
+        el("details", { class: "columnas-plantilla" },
+          el("summary", {}, t("rep.verColumnas")),
+          el("table", { class: "tabla tabla-compacta" },
+            el("thead", {}, el("tr", {}, el("th", {}, t("rep.columna")), el("th", {}, t("rep.descripcionCol")), el("th", {}, t("rep.unidad")))),
+            el("tbody", {}, columnas(p).map((c) => el("tr", {},
+              el("td", {}, el("code", {}, c.c), c.obl ? el("span", { class: "obligatorio", title: t("rep.obligatoria") }) : null),
+              el("td", {}, textoCol(c)), el("td", {}, unidadCol(c))))))))));
+
+      if (!API.disponible) return aviso($("#lista-rep"), t("comun.sinServidor"), "demo");
+      await AECAME.listo;
+      const yo = API.usuario;
+
+      // ----- botón de subida -----
+      const acciones = $("#acciones-rep");
+      let labs = [];
+      const recargarTodo = async (nuevo) => { if (nuevo?.id) location.href = `repositorio.html?id=${encodeURIComponent(nuevo.id)}`; else await cargar(); };
+      if (yo?.aprobado) {
+        labs = await API.todos("laboratorios", { filter: `responsable = "${API.q(yo.id)}"`, sort: "nombre" }).catch(() => []);
+        acciones.append(el("button", { type: "button", class: "boton", onclick: () => formularioRepositorio(null, labs, recargarTodo) }, "+ " + t("rep.subir")));
+      } else if (yo) {
+        acciones.append(el("span", { class: "texto-gris" }, t("rep.pendienteSubir")));
+      } else {
+        acciones.append(el("a", { class: "boton boton-borde", href: "login.html?volver=repositorios.html" }, t("rep.loginSubir")));
+      }
+
+      let todos = [];
+      async function cargar() {
+        todos = await listarRepositorios();
+        pintar();
+      }
+
+      function coincide(r, termino) {
+        const texto = normalizar([r.titulo, r.titulo_en, r.materiales, r.descripcion, r.descripcion_en, r.referencia, r.autor_nombre, r.autor_institucion,
+          r.expand?.laboratorio?.nombre, r.expand?.laboratorio?.acronimo].join(" "));
+        return termino.split(/\s+/).every((p) => texto.includes(p));
+      }
+      const filaCoincide = (f, termino) => termino.split(/\s+/).every((p) => normalizar([f.material, f.familia, f.condicion].join(" ")).includes(p));
+
+      let peticion = 0;
+      async function pintar() {
+        const termino = normalizar(q.value);
+        const ensayo = selEnsayo.value;
+        const url = new URL(location.href);
+        termino ? url.searchParams.set("q", q.value.trim()) : url.searchParams.delete("q");
+        ensayo ? url.searchParams.set("ensayo", ensayo) : url.searchParams.delete("ensayo");
+        history.replaceState(null, "", url);
+
+        const lista = todos.filter((r) => (!ensayo || (ensayo === "-" ? !r.plantilla : r.plantilla === ensayo)) && (!termino || coincide(r, termino)));
+        const nRegistros = lista.reduce((a, r) => a + (r.n_registros || 0), 0);
+        $("#resumen-rep").replaceChildren(
+          el("strong", {}, t(lista.length === 1 ? "rep.unRepositorio" : "rep.nRepositorios", { n: lista.length })), " · ",
+          t(nRegistros === 1 ? "rep.unRegistro" : "rep.nRegistros", { n: nRegistros.toLocaleString(idioma()) }),
+          ...(termino ? [" ", t("cat.para"), " ", el("span", { class: "termino" }, `«${q.value.trim()}»`)] : []));
+
+        $("#lista-rep").replaceChildren(...(lista.length ? lista.map((r) => itemRepositorio(r)) : [el("p", { class: "texto-gris" }, termino || ensayo ? t("rep.sinResultados") : t("rep.vacio"))]));
+
+        // Qué datos hay: con búsqueda, resumen por propiedad; sin búsqueda, nube de materiales.
+        const zona = $("#disponibles");
+        const id = ++peticion;
+        if (!termino) {
+          const cuenta = new Map();
+          for (const r of lista) for (const m of String(r.materiales || "").split(";").map((s) => s.trim()).filter(Boolean)) {
+            const k = normalizar(m);
+            const c = cuenta.get(k) || { m, n: 0 };
+            c.n++;
+            cuenta.set(k, c);
+          }
+          const nube = [...cuenta.values()].sort((a, b) => b.n - a.n || a.m.localeCompare(b.m, "es", { numeric: true })).slice(0, 60);
+          zona.replaceChildren(...(nube.length ? [el("h2", { class: "h-rep" }, t("rep.materialesDisp")),
+            el("div", { class: "chips" }, nube.map((x) => el("button", { type: "button", class: "chip", onclick: () => { q.value = x.m; pintar(); } }, x.m, x.n > 1 ? el("span", { class: "texto-gris" }, ` ${x.n}`) : null)))] : []));
+          ponerDescarga(lista, null);
+          return;
+        }
+        zona.replaceChildren(el("p", { class: "texto-gris" }, t("comun.cargando")));
+        try {
+          const datos = await cargarDatos(lista);
+          if (id !== peticion) return;
+          // Si el término coincide con materiales de las filas, solo esas filas; si no (coincide el título), todas.
+          const filtrados = datos.map(({ rep, filas }) => {
+            const propias = filas.filter((f) => filaCoincide(f, termino));
+            return { rep, filas: propias.length ? propias : filas };
+          }).filter((x) => x.filas.length);
+          const grupos = resumirFilas(filtrados);
+          zona.replaceChildren(el("h2", { class: "h-rep" }, t("rep.disponibles", { x: q.value.trim() })),
+            grupos.length ? tablaResumen(grupos) : el("p", { class: "texto-gris" }, t("rep.sinDatosNum")));
+          ponerDescarga(lista, filtrados);
+        } catch (e) {
+          if (id === peticion) aviso(zona, mensajeError(e), "error");
+        }
+      }
+
+      // Descarga de todos los datos estructurados de los resultados.
+      function ponerDescarga(lista, filtrados) {
+        $("#descarga-rep")?.remove();
+        const estructurados = lista.filter((r) => r.plantilla && r.n_registros);
+        if (!estructurados.length) return;
+        const soloArchivo = lista.length - estructurados.length;
+        const caja = el("div", { class: "descarga-rep", id: "descarga-rep" },
+          el("span", {}, t("rep.descargarResultados")),
+          botonesDescarga(async () => filtrados || (filtrados = await cargarDatos(estructurados)),
+            () => "aecame-datos" + (q.value.trim() ? "-" + nombreFichero(q.value) : "")),
+          soloArchivo ? el("span", { class: "ayuda" }, t("rep.soloArchivo", { n: soloArchivo })) : null);
+        $("#disponibles").after(caja);
+      }
+
+      $("#form-rep").addEventListener("submit", (ev) => { ev.preventDefault(); pintar(); });
+      selEnsayo.addEventListener("change", pintar);
+      try { await cargar(); } catch (e) { aviso($("#lista-rep"), mensajeError(e), "error"); }
+    })();
+  </script>
+</body>
+</html>

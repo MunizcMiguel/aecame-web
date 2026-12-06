@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repositorio de datos · AECAME</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pagina="repositorios">
+  <main class="seccion">
+    <div class="contenedor" id="raiz"><p class="texto-gris" data-i18n="comun.cargando"></p></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/formularios.js"></script>
+  <script src="js/repositorios.js"></script>
+  <script>
+    (async () => {
+      const raiz = $("#raiz");
+      if (!API.disponible) return aviso(raiz, t("comun.sinServidor"), "demo");
+      await AECAME.listo;
+      const id = parametro("id");
+      const MAX_FILAS = 200;
+      try {
+        const r = await API.uno("repositorios", id, { expand: "laboratorio" });
+        const filas = Array.isArray(r.datos) ? r.datos : [];
+        const p = plantilla(r.plantilla);
+        const lab = r.expand?.laboratorio;
+        const yo = API.usuario;
+        const esAutor = yo && yo.id === r.autor;
+        document.title = `${tc(r, "titulo")} · AECAME`;
+        const archivo = API.archivo(r, r.archivo);
+        const nombre = () => nombreFichero(r.titulo);
+
+        // Acciones del autor y de la administración.
+        const accionesGestion = [];
+        if ((esAutor && yo.aprobado) || API.esAdmin) {
+          const labs = esAutor ? await API.todos("laboratorios", { filter: `responsable = "${API.q(yo.id)}"`, sort: "nombre" }).catch(() => []) : (lab ? [lab] : []);
+          accionesGestion.push(el("button", { type: "button", class: "boton boton-peq", onclick: () => formularioRepositorio(r, labs, () => location.reload()) },
+            p ? "✎ " + t("rep.editarDatos") : "✎ " + t("comun.editar")));
+        }
+        if (API.esAdmin) {
+          accionesGestion.push(el("button", {
+            type: "button", class: "boton boton-borde boton-peq",
+            onclick: async () => { await API.actualizar("repositorios", r.id, { oculto: !r.oculto }); location.reload(); },
+          }, r.oculto ? t("admin.mostrar") : t("admin.ocultar")));
+        }
+        if (esAutor || API.esAdmin) {
+          accionesGestion.push(el("button", {
+            type: "button", class: "boton boton-borde boton-peq",
+            onclick: async () => {
+              if (!confirm(t("comun.confirmarBorrar"))) return;
+              try { await API.borrar("repositorios", r.id); location.href = "repositorios.html"; } catch (e) { alert(mensajeError(e)); }
+            },
+          }, t("comun.borrar")));
+        }
+
+        const fichaDatos = [
+          [t("rep.ensayo"), nombrePlantilla(r.plantilla)],
+          p ? [t("rep.registros"), (r.n_registros || 0).toLocaleString(idioma())] : null,
+          [t("rep.autor"), [r.autor_nombre, r.autor_institucion].filter(Boolean).join(" · ") || "—"],
+          lab ? [t("cat.laboratorio"), el("a", { href: `laboratorio.html?id=${encodeURIComponent(lab.id)}` }, lab.nombre)] : null,
+          [t("rep.licencia"), t("lic." + (r.licencia || "consultar"))],
+          r.referencia ? [t("rep.referencia"), /^https?:\/\//.test(r.referencia) ? el("a", { href: r.referencia, rel: "noopener", target: "_blank" }, r.referencia)
+            : /^10\.\d{4,}\//.test(r.referencia) ? el("a", { href: "https://doi.org/" + r.referencia, rel: "noopener", target: "_blank" }, r.referencia) : r.referencia] : null,
+          [t("rep.publicado"), fecha(r.created)],
+          r.updated && r.updated.slice(0, 10) !== r.created.slice(0, 10) ? [t("rep.actualizado"), fecha(r.updated)] : null,
+        ].filter(Boolean);
+
+        const mats = String(r.materiales || "").split(";").map((s) => s.trim()).filter(Boolean);
+        const lista = [{ rep: r, filas }];
+        const cols = p ? columnas(p).filter((c) => filas.some((f) => f[c.c] !== undefined && f[c.c] !== "")) : [];
+
+        raiz.replaceChildren(
+          el("nav", { class: "migas", "aria-label": "Migas" },
+            el("a", { href: "repositorios.html" }, t("nav.repositorios")), " › ",
+            el("a", { href: `repositorios.html?ensayo=${encodeURIComponent(r.plantilla || "-")}` }, nombrePlantilla(r.plantilla)), " › ",
+            el("span", { class: "texto-gris" }, tc(r, "titulo"))),
+          el("div", { class: "cabecera-rep" },
+            el("div", {},
+              el("h1", {}, tc(r, "titulo")),
+              r.oculto ? el("span", { class: "etiqueta etiqueta-roja" }, t("panel.oculta")) : null,
+              mats.length ? el("p", { class: "rep-materiales" }, mats.map((m) => el("a", { class: "chip-mat", href: `repositorios.html?q=${encodeURIComponent(m)}` }, m))) : null),
+            accionesGestion.length ? el("div", { class: "botones" }, accionesGestion) : null),
+          el("div", { class: "ficha-rep" },
+            el("div", {},
+              ...parrafos(tc(r, "descripcion")),
+              p && filas.length ? [el("h2", {}, t("rep.resumen")), tablaResumen(resumirFilas(lista), { conRepos: false })] : null),
+            el("aside", { class: "tarjeta caja-rep" },
+              el("table", { class: "tabla-datos" }, el("tbody", {}, fichaDatos.map(([k, v]) => el("tr", {}, el("th", { scope: "row" }, k), el("td", {}, v))))),
+              p && filas.length ? [el("p", { class: "etiqueta-campo" }, t("rep.descargarDatos")), botonesDescarga(async () => lista, nombre)] : null,
+              archivo ? el("a", { class: "boton", href: archivo, download: "" }, "⬇ " + t("rep.descargarArchivo")) : null,
+              el("p", { class: "ayuda" }, t("rep.citar")))),
+          p && filas.length ? el("section", { class: "seccion-datos-rep" },
+            el("h2", {}, t("rep.datos")),
+            filas.length > MAX_FILAS ? el("p", { class: "ayuda" }, t("rep.primeras", { n: MAX_FILAS, total: filas.length.toLocaleString(idioma()) })) : null,
+            el("div", { class: "tabla-scroll tabla-scroll-alta" }, el("table", { class: "tabla tabla-compacta" },
+              el("thead", {}, el("tr", {}, cols.map((c) => el("th", { scope: "col", title: textoCol(c), class: c.tipo === "num" ? "num" : "" }, c.c, unidadCol(c) && !c.unidadDe ? el("br") : null, unidadCol(c) && !c.unidadDe ? el("span", { class: "unidad" }, unidadCol(c)) : null)))),
+              el("tbody", {}, filas.slice(0, MAX_FILAS).map((f) => el("tr", {}, cols.map((c) => el("td", { class: c.tipo === "num" ? "num" : "" }, typeof f[c.c] === "number" ? formatoNumero(f[c.c], 6) : f[c.c] ?? "")))))))) : null);
+        avisoDemo(raiz);
+      } catch (e) {
+        aviso(raiz, mensajeError(e), "error");
+      }
+    })();
+  </script>
+</body>
+</html>

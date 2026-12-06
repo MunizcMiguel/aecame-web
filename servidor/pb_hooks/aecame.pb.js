@@ -79,3 +79,22 @@ onRecordAfterUpdateSuccess((e) => {
   }
   e.next()
 }, "users")
+
+// Repositorios de datos: el autor lo fija el servidor (con su nombre público) y el resumen
+// (número de registros y lista de materiales) se recalcula a partir de los datos.
+onRecordCreateRequest((e) => {
+  const utils = require(`${__hooks}/utils.js`)
+  if (e.auth && !e.hasSuperuserAuth()) {
+    e.record.set("autor", e.auth.id)
+    e.record.set("autor_nombre", e.auth.getString("name"))
+    e.record.set("autor_institucion", e.auth.getString("institucion"))
+  }
+  utils.resumirRepositorio(e.record)
+  e.next()
+}, "repositorios")
+
+onRecordUpdateRequest((e) => {
+  const utils = require(`${__hooks}/utils.js`)
+  utils.resumirRepositorio(e.record)
+  e.next()
+}, "repositorios")
